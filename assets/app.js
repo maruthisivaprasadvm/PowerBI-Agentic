@@ -14,6 +14,9 @@
   ];
 
   let chosen = [];          // [{path, file}]
+  const reports = {};       // agent -> {html, filename, title} — results shown in-page
+  const blobs = {};         // filename -> object URL (reused for open / download)
+  let activeReport = null;  // agent currently shown in the viewer
 
   /* ---------- theme ---------- */
   (function theme(){
@@ -22,8 +25,14 @@
       b.querySelector('.ico').textContent=d?'☀️':'🌙'; b.querySelector('.lbl').textContent=d?'Light':'Dark';};
     paint();
     b.onclick=()=>{const n=r.getAttribute('data-theme')==='dark'?'light':'dark';
-      r.setAttribute('data-theme',n); try{localStorage.setItem('pbai-theme',n);}catch(e){} paint();};
+      r.setAttribute('data-theme',n); try{localStorage.setItem('pbai-theme',n);}catch(e){} paint();
+      syncFrameTheme(n);};   // keep an open in-page report in step with the app's theme
   })();
+  // The report viewer is a same-origin iframe, so we can push theme changes into it live.
+  function syncFrameTheme(theme){
+    try{ const f=$('reportFrame'); if(f&&f.contentDocument&&f.contentDocument.documentElement)
+      f.contentDocument.documentElement.setAttribute('data-theme',theme); }catch(e){}
+  }
 
   /* ---------- agent cards ---------- */
   $('agents').innerHTML = AGENTS.map(a=>`
@@ -42,6 +51,9 @@
     chosen = files;
     // a new model means a fresh start — show only current data, drop any prior results
     document.querySelectorAll('.agent-result').forEach(el=>el.innerHTML='');
+    for(const k in reports) delete reports[k];
+    activeReport=null;
+    const rv=$('reportView'); if(rv){ rv.hidden=true; const f=$('reportFrame'); if(f) f.removeAttribute('srcdoc'); }
     clearStatus();
     const box=$('chosen');
     if(!files.length){ box.hidden=true; return; }
@@ -49,7 +61,9 @@
     const names = files.slice(0,6).map(f=>f.path).join('  ·  ');
     // The agents need the data model (model.tmdl, inside the *.SemanticModel folder).
     // Warn early if the selection has no model — e.g. only the .Report folder was picked.
-    const hasModel = files.some(f=>/\.tmdl$/i.test(f.path));
+    // A .zip/.pbip archive is extracted at run time, so we can't inspect it here — don't warn.
+    const hasModel = files.some(f=>/\.tmdl$/i.test(f.path)) ||
+                     files.some(f=>/\.(zip|pbip)$/i.test(f.path));
     const warn = hasModel ? '' :
       `<div class="warn">⚠ <b>No data model found in this folder.</b> Pick the
        <b>Power BI Project folder</b> that contains the <b>*.SemanticModel</b> folder
@@ -135,8 +149,7 @@
       const pyagent=py.pyimport('pyagent');
       const proxy=pyagent.run(agent,'/app/work');
       const res=proxy.toJs({dict_converter:Object.fromEntries}); proxy.destroy();
-      if(res.status==='ok'){ openReport(res.html, res.filename); clearStatus();
-        showResult(agent, res); }
+      if(res.status==='ok'){ clearStatus(); showResult(agent, res); openReport(agent, res); }
       else { status('<span class="pill err">Couldn’t run</span> '+esc(res.message||'Unknown error'), false); }
     }catch(e){
       status('<span class="pill err">Error</span> '+esc(e.message||e), false);
@@ -156,20 +169,55 @@
     card.innerHTML=`<div class="rez">
       <span class="pill ok">done</span>
       <span class="rez-stats">${esc(line)}</span>
-      <a class="rep" href="#">Open report ↗</a>
+      <a class="rep" href="#">View report ↓</a>
     </div>`;
-    card.querySelector('.rep').onclick=(ev)=>{ev.preventDefault();openReport(res.html,res.filename);};
+    card.querySelector('.rep').onclick=(ev)=>{ev.preventDefault();showReport(agent);};
   }
 
-  // keep the latest report blob per filename so links reopen without rebuilding
-  const blobs={};
-  function openReport(html, filename){
-    if(blobs[filename]) URL.revokeObjectURL(blobs[filename]);
-    const url=URL.createObjectURL(new Blob([html],{type:'text/html'}));
-    blobs[filename]=url;
-    const w=window.open(url,'_blank');
-    if(!w){ // popup blocked — offer a download link in the status
-      status(`Report ready — <a href="${url}" download="${esc(filename)}">download ${esc(filename)}</a> (pop-up was blocked).`, false);
-    }
+  /* ---------- in-page report viewer ---------- */
+  const agentMeta=a=>AGENTS.find(x=>x.agent===a)||{icon:'',title:a};
+
+  // store the result and show it in the in-page viewer (no new tab)
+  function openReport(agent, res){
+    reports[agent]={html:res.html, filename:res.filename, title:agentMeta(agent).title};
+    showReport(agent);
   }
+
+  // one tab per agent that has been run; the active one is highlighted
+  function renderTabs(){
+    const bar=$('reportTabs');
+    bar.innerHTML=AGENTS.filter(a=>reports[a.agent]).map(a=>
+      `<button class="rtab${a.agent===activeReport?' active':''}" data-agent="${a.agent}" type="button" role="tab"
+        aria-selected="${a.agent===activeReport}"><span class="rtab-ic">${a.icon}</span>${esc(a.title)}</button>`).join('');
+    bar.querySelectorAll('.rtab').forEach(b=>b.onclick=()=>showReport(b.dataset.agent));
+  }
+
+  function showReport(agent){
+    const r=reports[agent]; if(!r) return;
+    activeReport=agent;
+    $('reportView').hidden=false;
+    renderTabs();
+    $('reportFrame').srcdoc=r.html;     // same-origin: the report's own theme/scripts run normally
+    $('reportView').scrollIntoView({behavior:'smooth', block:'start'});
+  }
+
+  // (re)build a download/open blob for the active report, reusing the last one per filename
+  function blobFor(agent){
+    const r=reports[agent]; if(!r) return null;
+    if(blobs[r.filename]) URL.revokeObjectURL(blobs[r.filename]);
+    const url=URL.createObjectURL(new Blob([r.html],{type:'text/html'}));
+    blobs[r.filename]=url; return url;
+  }
+
+  $('repOpen').onclick=()=>{
+    if(!activeReport) return;
+    const url=blobFor(activeReport), w=window.open(url,'_blank');
+    if(!w) status(`Pop-up blocked — <a href="${url}" target="_blank" rel="noopener">open the report</a>.`, false);
+  };
+  $('repDownload').onclick=()=>{
+    if(!activeReport) return;
+    const a=document.createElement('a');
+    a.href=blobFor(activeReport); a.download=reports[activeReport].filename;
+    document.body.appendChild(a); a.click(); a.remove();
+  };
 })();

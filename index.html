@@ -56,6 +56,7 @@
       <div class="dz-main">
         <button id="pickFolder" class="btn primary" type="button">📂 Choose PBIP folder…</button>
       </div>
+      <div class="dz-hint">Select the <b>PBIP</b> folder</div>
       <input id="folder" type="file" webkitdirectory directory multiple hidden />
     </div>
     <div id="chosen" class="chosen-box" hidden></div>
@@ -68,6 +69,18 @@
     </div>
     <div class="agents" id="agents"></div>
     <div id="status" class="status" hidden></div>
+  </section>
+
+  <!-- Report viewer · results render in-page (no new tab needed) -->
+  <section id="reportView" class="card glass report-view" hidden>
+    <div class="report-bar">
+      <div class="report-tabs" id="reportTabs" role="tablist"></div>
+      <div class="report-actions">
+        <button id="repOpen" class="btn ghost sm" type="button" title="Open this report in a new browser tab">Open in new tab ↗</button>
+        <button id="repDownload" class="btn ghost sm" type="button" title="Download this report as a standalone HTML file">⬇ Download</button>
+      </div>
+    </div>
+    <iframe id="reportFrame" class="report-frame" title="Agent report"></iframe>
   </section>
 
   <section class="card glass note lock">
