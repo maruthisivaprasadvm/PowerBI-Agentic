@@ -68,6 +68,18 @@ There is no server and no network call with your data — close the tab and noth
 
 ---
 
+## ❤️ Support this project
+
+Power BI Agentic is **free and open** — no sign‑up, no ads, nothing uploaded. If it saves you
+time and you'd like to help keep it maintained, you can **buy me a coffee** on Ko‑fi. Any amount
+(in **AUD**) is genuinely appreciated — it's a one‑off, no subscription, no account needed.
+
+### 👉 **[Support on Ko‑fi](https://ko-fi.com/maruthisivaprasadvm)**
+
+Learn more about what I build at **[cloudbiexpert.com](https://www.cloudbiexpert.com/)**.
+
+---
+
 ## Run it on your own computer (optional)
 
 You only need **Git**, **Python 3**, and a browser — it's a pure static site (no build, no server, no Node).
