@@ -40,21 +40,47 @@ There is no server and no network call with your data — close the tab and noth
 
 ---
 
-## Screenshots
+## Screenshots — a quick walkthrough
 
-**The app** — pick a project and run an agent:
+Here's what you'll see, in the order you'd use the tool — shown on the bundled **Contoso** sample model.
+
+### 1 · Open the app — pick your model & run an agent
 
 ![Power BI Agentic — the app](docs/screenshot-home.png)
 
-**🔗 Data Lineage**
+### 2 · 🔗 Data Lineage
 
-![Data Lineage report](docs/screenshot-lineage.png)
+A full map of how your model fits together. The report opens with several linked views:
 
-**🧹 Unused Artifacts**
+**Tables & Columns** — every table and its columns, grouped by data type.
+
+![Data Lineage — Tables & Columns](docs/screenshot-lineage.png)
+
+**Data Model** — all relationships, with cardinality, cross‑filter direction, and filter flow.
+
+![Data Lineage — Data Model](docs/screenshot-lineage-datamodel.png)
+
+**DAX** — browse measures & calculated columns and read the exact expression behind each.
+
+![Data Lineage — DAX](docs/screenshot-lineage-dax.png)
+
+**Dependency Explorer** — pick any object and trace what it depends on and what it impacts.
+
+![Data Lineage — Dependency Explorer](docs/screenshot-lineage-explorer.png)
+
+**Security (RLS)** — row‑level security roles and the filters each one applies.
+
+![Data Lineage — Security (RLS)](docs/screenshot-lineage-security.png)
+
+### 3 · 🧹 Unused Artifacts
+
+Measures, columns, tables and relationships that nothing uses — your safe‑to‑delete list.
 
 ![Unused Artifacts report](docs/screenshot-unused.png)
 
-**✓ Best Practice Analyzer**
+### 4 · ✓ Best Practice Analyzer
+
+Your model graded against industry best‑practice rules, with a dashboard and a filterable rule table.
 
 ![Best Practice Analyzer report](docs/screenshot-bpa.png)
 

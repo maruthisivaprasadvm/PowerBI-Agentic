@@ -17,6 +17,7 @@
   const reports = {};       // agent -> {html, filename, title} — results shown in-page
   const blobs = {};         // filename -> object URL (reused for open / download)
   let activeReport = null;  // agent currently shown in the viewer
+  let frameRO = null;       // ResizeObserver that keeps the iframe as tall as its content
 
   /* ---------- theme ---------- */
   (function theme(){
@@ -30,8 +31,9 @@
   })();
   // The report viewer is a same-origin iframe, so we can push theme changes into it live.
   function syncFrameTheme(theme){
-    try{ const f=$('reportFrame'); if(f&&f.contentDocument&&f.contentDocument.documentElement)
-      f.contentDocument.documentElement.setAttribute('data-theme',theme); }catch(e){}
+    try{ const f=$('reportFrame'); if(f&&f.contentDocument&&f.contentDocument.documentElement){
+      f.contentDocument.documentElement.setAttribute('data-theme',theme); fitFrame(f);
+    } }catch(e){}
   }
 
   /* ---------- agent cards ---------- */
@@ -197,8 +199,40 @@
     activeReport=agent;
     $('reportView').hidden=false;
     renderTabs();
-    $('reportFrame').srcdoc=r.html;     // same-origin: the report's own theme/scripts run normally
+    const f=$('reportFrame');
+    f.style.height='300px';              // placeholder while the new report loads
+    f.onload=()=>setupFrame(f);          // size to content once the report has rendered
+    f.srcdoc=r.html;                     // same-origin: the report's own theme/scripts run normally
     $('reportView').scrollIntoView({behavior:'smooth', block:'start'});
+  }
+
+  // Grow the iframe to fit its content so there is NO inner scrollbar — the whole page
+  // scrolls as one. (The reports are standalone full-page docs; embedded, we flatten them.)
+  function fitFrame(f){
+    try{
+      const d=f.contentDocument; if(!d) return;
+      const h=Math.max(d.documentElement?d.documentElement.scrollHeight:0,
+                       d.body?d.body.scrollHeight:0);
+      if(h) f.style.height=(h+4)+'px';
+    }catch(e){}
+  }
+
+  function setupFrame(f){
+    let d; try{ d=f.contentDocument; }catch(e){ return; }
+    if(!d) return;
+    // These lineage panels are sized in viewport units (62/64vh). In a content-tall iframe
+    // that would balloon and loop, so pin them to pixels — they keep a small internal scroll
+    // while everything else flows into the single page scrollbar.
+    if(d.head && !d.getElementById('pbai-embed-fix')){
+      const s=d.createElement('style'); s.id='pbai-embed-fix';
+      s.textContent='.list{max-height:520px!important}.graphwrap{max-height:560px!important}';
+      d.head.appendChild(s);
+    }
+    fitFrame(f);
+    // re-fit whenever the report's own content changes height (tab switch, search, expand/collapse)
+    if(frameRO){ try{frameRO.disconnect();}catch(e){} frameRO=null; }
+    try{ frameRO=new ResizeObserver(()=>fitFrame(f)); if(d.body) frameRO.observe(d.body); }catch(e){}
+    try{ d.addEventListener('click',()=>requestAnimationFrame(()=>fitFrame(f))); }catch(e){}
   }
 
   // (re)build a download/open blob for the active report, reusing the last one per filename
