@@ -1,0 +1,14 @@
+{
+  "lineage": {
+    "bytes": 126024,
+    "sha256": "1d371dd427fdabaa7f0ea4c12ca2c867a4c00c203ddfe9bb4ce2e708ffd2d864"
+  },
+  "unused": {
+    "bytes": 35562,
+    "sha256": "1f44b28af1d4ae1abadd4fd023b334fe1d0ea98cc60bf10ca4e044053e9891a9"
+  },
+  "bpa": {
+    "bytes": 80223,
+    "sha256": "4ad9356211a87b67040017a833d589482caabbcbc616a34610b40f14d09ef2ed"
+  }
+}

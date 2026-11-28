@@ -12,6 +12,7 @@
 "scripts/load_tmdl.py",
 "scripts/mquery.py",
 "scripts/render_report.py",
+"scripts/report_utils.py",
 "templates/bpa-report-template.html",
 "templates/lineage-report-template.html",
 "templates/unused-report-template.html"

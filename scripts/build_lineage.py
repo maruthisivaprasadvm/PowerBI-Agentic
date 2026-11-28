@@ -25,6 +25,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import mquery  # noqa: E402  (local module; M-query / source-map parser)
 import fonts   # noqa: E402  (local module; embeds the iA Writer webfonts)
+from report_utils import html_text, json_script
 
 ROOT = Path(__file__).resolve().parents[1]
 TEMPLATE = ROOT / "templates" / "lineage-report-template.html"
@@ -193,25 +194,26 @@ def parse_report(pbix_path):
 
 
 def _bm_visual_state(container):
-    """Best-effort read of how a bookmark changes a visual: 'hidden' when the captured
-    state hides it, else 'shown'. PBIR stores visibility under a `display`/`mode` key
-    whose exact nesting varies by version, so search the container recursively."""
-    hidden = False
+    """Read explicit captured display state; missing visibility remains unknown."""
+    states = []
     def walk(o):
-        nonlocal hidden
         if isinstance(o, dict):
             for k, v in o.items():
                 kl = k.lower()
-                if kl in ("mode", "displaymode") and isinstance(v, str) and "hid" in v.lower():
-                    hidden = True
-                if kl == "visible" and v is False:
-                    hidden = True
+                if kl == "display" and isinstance(v, dict):
+                    mode = v.get("mode")
+                    if mode == "hidden":
+                        states.append("hidden")
+                    elif mode in ("visible", "shown", "normal", "maximize", "spotlight", "elevation"):
+                        states.append("shown")
+                if kl == "visible" and isinstance(v, bool):
+                    states.append("shown" if v else "hidden")
                 walk(v)
         elif isinstance(o, list):
             for x in o:
                 walk(x)
     walk(container)
-    return "hidden" if hidden else "shown"
+    return "hidden" if "hidden" in states else "shown" if "shown" in states else "unknown"
 
 
 def parse_bookmarks(pbix_path):
@@ -292,26 +294,27 @@ def parse_bookmarks(pbix_path):
             for vid, cont in (sec.get("visualContainers") or {}).items():
                 captured[vid] = (folder, _bm_visual_state(cont))
 
-        if apply_only and targets:
-            affected = [(v, captured.get(v, (active, "shown"))) for v in targets]
+        if apply_only:
+            affected = [(v, captured.get(v, (active, "unknown"))) for v in targets]
         else:
             affected = [(v, (f, s)) for v, (f, s) in captured.items()]
             if not affected:            # no captured visuals -> treat targets as affected
-                affected = [(v, (active, "shown")) for v in targets]
+                affected = [(v, (active, "unknown")) for v in targets]
 
         vis = []
         for vid, (folder, st) in affected:
             e = vis_entry(vid, folder)
             e["state"] = st
             vis.append(e)
-        vis.sort(key=lambda x: (x["page"].lower(), x["type"].lower(), x["id"]))
+        vis.sort(key=lambda x: ((x["page"] or "").lower(), x["type"].lower(), x["id"]))
 
         bookmarks.append({
             "name": name,
             "displayName": bj.get("displayName") or name,
             "page": pagename.get(active, active) if active else None,
             "group": group_of.get(name),
-            "applyToAll": not (apply_only and targets),
+            "applyToAll": not apply_only,
+            "options": opts,
             "visuals": vis,
         })
 
@@ -322,6 +325,10 @@ def parse_bookmarks(pbix_path):
         def flatten(items):
             nonlocal i
             for it in items:
+                if isinstance(it, str):
+                    order[it] = i
+                    i += 1
+                    continue
                 ch = it.get("children")
                 if ch:
                     flatten(ch)
@@ -663,20 +670,20 @@ def render(nodes, edges, stats, sourcemap, extras, model_name, pbix_name, out_pa
     ts = datetime.now()
     extras = extras or {}
     for k, v in {
-        "{{MODEL_NAME}}": model_name, "{{PBIX_NAME}}": pbix_name or "(not provided)",
+        "{{MODEL_NAME}}": html_text(model_name), "{{PBIX_NAME}}": html_text(pbix_name or "(not provided)"),
         "{{RUN_TIMESTAMP}}": ts.strftime("%Y-%m-%d %H:%M:%S"),
-        "{{NODES_JSON}}": json.dumps(nodes, ensure_ascii=False),
-        "{{EDGES_JSON}}": json.dumps(edges, ensure_ascii=False),
-        "{{STATS_JSON}}": json.dumps(stats, ensure_ascii=False),
-        "{{SOURCEMAP_JSON}}": json.dumps(sourcemap, ensure_ascii=False),
-        "{{ROLES_JSON}}": json.dumps(extras.get("roles", []), ensure_ascii=False),
-        "{{CALCITEMS_JSON}}": json.dumps(extras.get("calcItems", []), ensure_ascii=False),
-        "{{FIELDPARAMS_JSON}}": json.dumps(extras.get("fieldParams", []), ensure_ascii=False),
-        "{{EXPRESSIONS_JSON}}": json.dumps(extras.get("expressions", []), ensure_ascii=False),
-        "{{BOOKMARKS_JSON}}": json.dumps(extras.get("bookmarks", []), ensure_ascii=False),
-        "{{MEASURES_JSON}}": json.dumps(extras.get("measures", []), ensure_ascii=False),
-        "{{CALCCOLUMNS_JSON}}": json.dumps(extras.get("calcColumns", []), ensure_ascii=False),
-        "{{RELATIONSHIPS_JSON}}": json.dumps(extras.get("relationships", []), ensure_ascii=False),
+        "{{NODES_JSON}}": json_script(nodes),
+        "{{EDGES_JSON}}": json_script(edges),
+        "{{STATS_JSON}}": json_script(stats),
+        "{{SOURCEMAP_JSON}}": json_script(sourcemap),
+        "{{ROLES_JSON}}": json_script(extras.get("roles", [])),
+        "{{CALCITEMS_JSON}}": json_script(extras.get("calcItems", [])),
+        "{{FIELDPARAMS_JSON}}": json_script(extras.get("fieldParams", [])),
+        "{{EXPRESSIONS_JSON}}": json_script(extras.get("expressions", [])),
+        "{{BOOKMARKS_JSON}}": json_script(extras.get("bookmarks", [])),
+        "{{MEASURES_JSON}}": json_script(extras.get("measures", [])),
+        "{{CALCCOLUMNS_JSON}}": json_script(extras.get("calcColumns", [])),
+        "{{RELATIONSHIPS_JSON}}": json_script(extras.get("relationships", [])),
     }.items():
         html = html.replace(k, v)
     if out_path is None:

@@ -1,0 +1,5 @@
+# Preserve verified upstream bytes and generated asset hashes across platforms.
+assets/runtime/pyodide/** -text
+assets/runtime/pyodide/manifest.json text eol=lf
+assets/runtime/pyodide/NOTICE.md text eol=lf
+assets/samples/*.js text eol=lf

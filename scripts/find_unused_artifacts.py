@@ -27,6 +27,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from scripts.build_lineage import _report_entries  # noqa: E402  (shared .pbix/PBIP reader)
 from scripts import fonts  # noqa: E402  (embeds the iA Writer webfonts)
+from scripts.report_utils import html_text, json_script
 TEMPLATE = ROOT / "templates" / "unused-report-template.html"
 
 DATATYPE = {2: "String", 6: "Int64", 8: "Double", 9: "DateTime", 10: "Decimal",
@@ -292,10 +293,10 @@ def render(records, summary, model_name, pbix_name, out_path=None):
     html = fonts.apply(TEMPLATE.read_text(encoding="utf-8"))
     ts = datetime.now()
     for k, v in {
-        "{{MODEL_NAME}}": model_name, "{{PBIX_NAME}}": pbix_name or "(not provided)",
+        "{{MODEL_NAME}}": html_text(model_name), "{{PBIX_NAME}}": html_text(pbix_name or "(not provided)"),
         "{{RUN_TIMESTAMP}}": ts.strftime("%Y-%m-%d %H:%M:%S"),
-        "{{RECORDS_JSON}}": json.dumps(records, ensure_ascii=False),
-        "{{SUMMARY_JSON}}": json.dumps(summary, ensure_ascii=False),
+        "{{RECORDS_JSON}}": json_script(records),
+        "{{SUMMARY_JSON}}": json_script(summary),
     }.items():
         html = html.replace(k, v)
     if out_path is None:

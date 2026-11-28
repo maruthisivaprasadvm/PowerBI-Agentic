@@ -4,7 +4,7 @@
 
 ## 👉 Open the app: **https://maruthisivaprasadvm.github.io/PowerBI-Agentic/**
 
-Pick your Power BI project and get instant, shareable reports on your model's **lineage**,
+Pick your Power BI project and explore reports on your model's **lineage**,
 **unused fields**, and **best‑practice issues**. Everything runs inside your own browser —
 your data never leaves your computer.
 
@@ -14,10 +14,16 @@ your data never leaves your computer.
 
 1. **Open the app** → [maruthisivaprasadvm.github.io/PowerBI-Agentic](https://maruthisivaprasadvm.github.io/PowerBI-Agentic/) *(Chrome or Edge work best).*
 2. **Choose your model** → click **📂 Choose PBIP folder…** and select your **Power BI Project (`.pbip`)** folder — or drag‑and‑drop a `.zip` of it.
-3. **Run an agent** → click **Run** on any of the three. The report opens in a new tab; download or share it.
+3. **Run an agent** → select an agent card, then click **Run selected agent**. This button becomes available after choosing a project. Results open in the same page. Use the fixed left menu to switch between **Home**, **Data Lineage**, **Unused Artifacts**, and **Best Practice Analyzer** without reloading.
+
+Home starts with no agent selected. **Run selected agent** requires both a PBIP folder and an explicit agent choice. The left menu initially opens prebuilt **Contoso — Sample data** reports without an upload or Python runtime. Use the **Contoso sample / Your project** switch above a report to compare contexts. Uploading a folder switches to Your project; browsing examples never selects a Home agent or discards uploaded files.
+
+Home retains the selected PBIP folder and completed results. Sample and personal reports each keep their own views and filters while switching contexts or agents. Use **Project settings** to return to folder selection, **Run again** to refresh a personal result, or **Clear project** to discard the upload and its results. Selecting another folder clears only personal results. Project files and results remain in memory for the current browser session; reloading starts a new session.
+
+`assets/samples/` contains independently loaded reports built exclusively from the bundled `samples/Contoso.SemanticModel` and synthetic PBIR metadata (six pages, 48 visuals and four bookmarks). They contain no uploaded data and share the application's cached fonts. `python tools/build_web.py` rebuilds both the Python bundle and these public examples; `python tools/build_samples.py` rebuilds just the examples. Viewing samples needs no Python runtime, backend, API key or account.
 
 > 💡 No `.pbip` yet? In **Power BI Desktop → File → Save as → Power BI Project (.pbip)**.
-> The first run downloads a small runtime (~10 MB, one time); after that it's instant.
+> The first uploaded-project run loads the bundled Pyodide runtime from this static site (about 13.8 MB of raw runtime files). Analysis runs in a background worker. Later agents reuse the runtime and copied project metadata; their duration depends on model size and browser resources.
 
 ---
 
@@ -29,7 +35,7 @@ your data never leaves your computer.
 | 🧹 **Unused Artifacts** | Measures, columns, tables and relationships that **nothing uses** — your safe‑to‑delete list. |
 | ✓ **Best Practice Analyzer** | Your model graded against industry **best‑practice rules** — naming, DAX, relationships, formatting, performance. |
 
-Each report is a **single, self‑contained HTML file** you can download and share.
+Reports display in the main workspace. The browser interface has no report-download or lineage JSON export controls.
 
 ---
 
@@ -67,6 +73,18 @@ A full map of how your model fits together. The report opens with several linked
 **Dependency Explorer** — pick any object and trace what it depends on and what it impacts.
 
 ![Data Lineage — Dependency Explorer](docs/screenshot-lineage-explorer.png)
+
+Large reports stay within the portal: Visual Lineage diagrams and Dependency Explorer graphs scroll in both directions when needed; the Explorer tree and Visuals & Fields list have bounded scrolling. On narrow screens, visual field tables can scroll horizontally inside their cards.
+
+Data Lineage uses a canvas workspace with the existing embedded iA Writer fonts, a compact navigation rail, light/dark themes, and collapsible object/details panels. Both lineage canvases offer Fit, zoom and background drag-to-pan controls. The dedicated **Bookmarks** tab replaces the former Visual Lineage bookmark subtab and supports search and group filtering, target pages, affected visual IDs, captured visibility and available options. Missing display state is labelled **not captured**. Report bookmarks require PBIP/PBIR metadata; personal service bookmarks and legacy binary PBIX bookmark extraction are unavailable. Metadata follows the [Microsoft bookmark schema](https://developer.microsoft.com/json-schemas/fabric/item/report/definition/bookmark/1.3.0/schema.json).
+
+All three reports place the author, LinkedIn and Support links immediately before the theme button in a responsive header. Data Lineage artifact markers, graph outlines and section labels use the same theme-aware colour tokens as its legend. A stable page scrollbar gutter keeps the content aligned when switching tabs of different lengths.
+
+Unused Artifacts follows the same workspace design and embedded fonts, opening in light theme. **Artifact Explorer** combines collapsible search/type/status filters, a bounded results table with sortable headers, and a selected-artifact evidence panel. **Usage Overview** shows the existing unused/used totals by type; choosing a type returns to its filtered results. Artifact dots match the type legend in both themes, while red/green badges represent usage status. The redesign preserves the existing usage analysis and self-contained HTML output. The preview helper also generates `unused-preview.html`, `unused-stress.html` (1,200 artifacts), and `unused-empty.html` under `output/ui-review/`.
+
+Best Practice Analyzer shares this workspace style and light-theme default. **Rule Explorer** provides search, outcome/category/severity filters, sorting, collapsible panels, and full rule descriptions and captured offending objects. **Evaluation Overview** separates pass, fail, N/A and not-evaluated category totals and offers category/severity drilldowns. Extended N/A and not-evaluated status messages are grouped correctly, while full evaluation text remains in rule details. Passed counts and pass rate include N/A outcomes, as labelled. Severity colours match the legend in both themes. Rule evaluation itself is unchanged. The preview helper generates `bpa-preview.html`, `bpa-stress.html` (1,200 rules and a 200-object example), and `bpa-empty.html`.
+
+For local design review, `python tools/preview_lineage.py` generates self-contained sample reports under the ignored `output/ui-review/` directory, including 48 visuals, four bookmarks, empty bookmarks and a wide/deep graph. This optional developer helper adds no runtime requirement to the browser application. Rebuild the static browser bundle after template/parser changes with `python tools/build_web.py`.
 
 **Security (RLS)** — row‑level security roles and the filters each one applies.
 
@@ -108,7 +126,7 @@ Learn more about what I build at **[cloudbiexpert.com](https://www.cloudbiexpert
 
 ## Run it on your own computer (optional)
 
-You only need **Git**, **Python 3**, and a browser — it's a pure static site (no build, no server, no Node).
+The delivered application is a static site. End users need only a browser and its hosted URL. For an optional local preview, use **Git**, **Python 3**, and a browser; no backend application or Node runtime is required to use it.
 
 ```bash
 git clone https://github.com/maruthisivaprasadvm/PowerBI-Agentic.git
@@ -118,6 +136,12 @@ python -m http.server 8777    # then open http://127.0.0.1:8777
 
 On Windows you can also just run `tools\serve_web.bat`. (A static server is required — opening
 `index.html` directly as a `file://` won't work.)
+
+## Validation before release
+
+Developers with Python 3.12+ and Node 22+ can run `python tools/validate.py`. It rebuilds the public assets, prepares public fixtures, checks all three Python agents, executes the production worker handler with real local WebAssembly/Python, verifies runtime integrity and sample payload budgets, and checks the diff. No dependency installation or external service is needed for this command.
+
+Follow [the browser checklist](docs/VALIDATION.md) after automated checks. See [performance changes](docs/PERFORMANCE.md) and [recorded validation and remaining release checks](docs/VALIDATION_RESULTS.md). Generated reports and test output stay under ignored `output/`; never commit private uploaded metadata. Runtime provenance and licenses are in `assets/runtime/pyodide/`.
 
 ---
 

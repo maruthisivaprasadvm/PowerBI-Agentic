@@ -1,10 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Data Lineage — {{MODEL_NAME}}</title>
-<script>(function(){try{var t=localStorage.getItem('pbai-theme')||((window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','light');}})();</script>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
   :root{
@@ -28,7 +27,7 @@
     --grad:linear-gradient(100deg,#f2c811,#e8a33d);--glass-brd:rgba(255,255,255,.14);
     --shadow:0 10px 34px rgba(0,0,0,.46),0 2px 10px rgba(0,0,0,.32);
   }
-  html{color-scheme:light;background:var(--bg)} [data-theme="dark"]{color-scheme:dark}
+  html{color-scheme:light;background:var(--bg);scrollbar-gutter:stable} [data-theme="dark"]{color-scheme:dark}
   *{box-sizing:border-box}
   body{margin:0;font-family:var(--font);background:transparent;color:var(--body);line-height:1.5}
   body::before{content:"";position:fixed;inset:0;z-index:-2;
@@ -54,11 +53,11 @@
   .legend{display:flex;flex-wrap:wrap;gap:10px;font-size:11px;color:var(--muted);margin-bottom:6px}
   .legend span{display:inline-flex;align-items:center;gap:5px}
   .dot{width:9px;height:9px;border-radius:2px;flex:none;display:inline-block}
-  .tabs{display:flex;gap:6px;margin:14px 0 0}
+  .tabs{display:flex;gap:6px;margin:14px 0 0;max-width:100%;overflow-x:auto;overflow-y:hidden}
   .tab{padding:10px 18px;border:1px solid var(--line);border-bottom:none;border-radius:10px 10px 0 0;
-       background:var(--panel2);color:var(--muted);cursor:pointer;font-size:13px;font-weight:600;margin-bottom:-1px}
+       background:var(--panel2);color:var(--muted);cursor:pointer;font-size:13px;font-weight:600;margin-bottom:-1px;flex:none;white-space:nowrap}
   .tab.active{background:var(--panel);color:var(--ink);border-top:2px solid var(--accent);font-weight:700}
-  .view{display:none;border:1px solid var(--line);border-radius:0 12px 12px 12px;background:var(--panel);padding:18px;box-shadow:var(--shadow)}
+  .view{display:none;min-width:0;border:1px solid var(--line);border-radius:0 12px 12px 12px;background:var(--panel);padding:18px;box-shadow:var(--shadow)}
   .view.active{display:block}
   input,select{width:100%;background:var(--panel2);color:var(--ink);border:1px solid var(--line);
     border-radius:8px;padding:8px 10px;font-size:13px;margin-bottom:10px}
@@ -86,6 +85,11 @@
     vertical-align:top;overflow:hidden;text-overflow:ellipsis}
   table.vgrid th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.4px}
   table.vgrid td.field{white-space:normal;word-break:break-word;font-weight:600}
+  #visualsWrap{max-width:100%;max-height:70vh;overflow:auto}
+  #visualsWrap .card{min-width:0}
+  #visualsWrap .card>.hd{overflow-wrap:anywhere}
+  #visualsWrap .card>.bd{overflow-x:auto}
+  #visualsWrap table.vgrid{min-width:620px}
   tr.r-measure{background:rgba(84,160,255,.06)}
   .role{display:inline-block;font-size:10px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap}
   .role.measure{background:rgba(84,160,255,.18);color:var(--Measure)}
@@ -93,7 +97,9 @@
   .role.calc{background:rgba(254,202,87,.18);color:var(--CalculatedColumn)}
   .muted{color:var(--muted)} .empty{color:var(--muted);padding:12px;font-size:13px}
   /* explorer */
-  .wrap{display:grid;grid-template-columns:330px 1fr;gap:16px}
+  .wrap{display:grid;grid-template-columns:330px minmax(0,1fr);gap:16px}
+  .wrap>*{min-width:0}
+  #detail{min-width:0}
   @media(max-width:900px){.wrap{grid-template-columns:1fr}}
   .panel{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:14px}
   .panel h3{margin:0 0 10px;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
@@ -101,8 +107,8 @@
   .item{padding:7px 10px;font-size:13px;cursor:pointer;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px;color:var(--body)}
   .item:hover{background:var(--soft)} .item.sel{background:var(--soft);box-shadow:inset 3px 0 0 var(--accent)}
   .tname{color:var(--muted);font-size:11px;margin-left:auto}
-  .cols2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-  @media(max-width:760px){.cols2{grid-template-columns:1fr}}
+  .tree-scroll{max-width:100%;max-height:60vh;overflow:auto}
+  .cols2{display:grid;grid-template-columns:repeat(2,minmax(320px,max-content));gap:14px;width:max-content;min-width:100%}
   .treehdr{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;margin-bottom:8px}
   .badge{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px}
   .b-up{background:rgba(84,160,255,.16);color:var(--up);font-weight:700;padding:1px 7px;border-radius:999px}
@@ -120,6 +126,7 @@
   .tog{cursor:pointer;color:var(--accent);width:14px;display:inline-block;user-select:none}
   .nlabel{cursor:pointer} .nlabel:hover{text-decoration:underline}
   .selhdr{font-size:15px;font-weight:700;margin-bottom:4px}
+  #detail .selhdr,#detail .summary{overflow-wrap:anywhere}
   .impact{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px}
   .impact .k{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:12px}
   /* bookmarks panel */
@@ -143,10 +150,10 @@
   button.btn{background:var(--accent);color:#252423;border:none;border-radius:8px;padding:8px 14px;font-weight:700;font-size:12px;cursor:pointer}
   button.btn:hover{background:var(--accent-dark)}
   /* graph */
-  .graphwrap{overflow:auto;border:1px solid var(--line);border-radius:10px;background:var(--panel2);max-height:64vh}
+  .graphwrap{width:100%;max-width:100%;max-height:64vh;overflow:auto;border:1px solid var(--line);border-radius:10px;background:var(--panel2)}
   svg.lin{display:block}
   .gnode{cursor:pointer} .gnode text{font-size:11px;fill:var(--ink);pointer-events:none;font-weight:600}
-  .gnode:hover rect.box{fill:var(--soft)}
+  .gnode:hover rect.box{fill:var(--node-hover)}
   .gcol-label{fill:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.6px}
   .gedge{fill:none;stroke:#b8c2d4;stroke-width:1.6;opacity:.9}
   .gtoggle{float:right;font-size:12px;color:var(--accent);cursor:pointer;user-select:none;font-weight:700}
@@ -171,8 +178,10 @@
   .fnode{cursor:pointer}
   .fnode text.ttl{font-size:11px;fill:var(--ink);font-weight:700;pointer-events:none}
   .fnode text.sub{font-size:9px;fill:var(--muted);pointer-events:none}
-  .fnode:hover rect.box{fill:var(--soft)}
-  .fnode.dim{opacity:.15}
+  .fnode:hover rect.box{fill:var(--node-hover)}
+  /* Keep node backgrounds opaque: fade their content, never the entire SVG group. */
+  .fnode.dim{opacity:1}
+  .fnode.dim text.ttl,.fnode.dim text.sub{fill:var(--muted)}
   .fedge{transition:opacity .15s} .fedge.dim{opacity:.06}
   .vlkey{fill:var(--muted);font-size:9px;font-style:italic} .vlkey.dim{opacity:.1}
   .vlcolhdr{fill:var(--ink);font-size:12px;font-weight:800}
@@ -261,14 +270,126 @@
     table.reltable col.c-flow{width:auto}
     table.reltable .c-card,table.reltable .c-xf{width:auto}
   }
-  footer{color:var(--muted);font-size:12px;text-align:center;padding:20px}
+  /* Canvas workspace. Fonts are still embedded by scripts/fonts.py. */
+  :root{--bg:#f5f6f8;--panel:#fff;--panel2:#fafbfc;--line:#e0e3e8;--muted:#68717c;
+    --shadow:0 2px 8px rgba(30,40,50,.035);--canvas-dot:#dce1e7;--node-hover:#fff6cc}
+  [data-theme="dark"]{--bg:#17191e;--panel:#202329;--panel2:#262a31;--line:#383e47;
+    --muted:#a9b1bc;--canvas-dot:#373e48;--shadow:none;--node-hover:#484120}
+  .gnode.gcenter rect.box{fill:var(--node-hover)}
+  body{background:var(--bg);font-size:13px}
+  body::before,body::after{display:none}
+  header,.view,.card,.panel{backdrop-filter:none;-webkit-backdrop-filter:none}
+  button,input,select{font-family:var(--font)}
+  button{cursor:pointer}
+  button:focus-visible,[role="tab"]:focus-visible{outline:2px solid var(--Measure);outline-offset:3px}
+  header{margin-left:60px;padding:15px 170px 15px 24px;background:var(--panel);color:var(--ink);border-bottom:1px solid var(--line);box-shadow:none}
+  header h1{font-size:18px;color:var(--ink);display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+  .brand{font-size:16px;border-right:2px solid var(--accent);padding-right:18px;letter-spacing:-.7px}
+  header .sub{font-size:10px;color:var(--muted);overflow-wrap:anywhere;margin-top:7px}
+  header .sub b{color:var(--body);font-weight:400}
+  .themebtn{top:18px;right:20px;border:1px solid var(--line);color:var(--ink);background:var(--panel2);border-radius:7px;font:12px var(--font)}
+  .themebtn:hover{background:var(--soft)}
+  .rail{position:fixed;inset:0 auto 0 0;width:60px;background:#24272d;display:flex;flex-direction:column;align-items:center;gap:12px;padding:18px 7px;z-index:10}
+  .rail-brand{width:32px;height:29px;display:flex;align-items:flex-end;gap:3px;margin-bottom:20px}
+  .rail-brand i{width:8px;background:var(--accent);border-radius:2px}.rail-brand i:nth-child(1){height:12px}.rail-brand i:nth-child(2){height:20px}.rail-brand i:nth-child(3){height:28px}
+  .rail button{height:40px;width:42px;border:0;border-radius:7px;background:transparent;color:#c8cdd5;font-size:19px}
+  .rail button.active{background:var(--accent);color:#252423}.rail button:hover{box-shadow:inset 0 0 0 1px #848a94}
+  .nav-icon{width:15px;height:15px;vertical-align:middle;flex:none}.rail .nav-icon{width:21px;height:21px}.tab{display:inline-flex;align-items:center;gap:7px}
+  .shell{max-width:none;margin-left:60px;padding:16px 22px 0}
+  .cards{gap:7px;margin-bottom:12px}.pilln{background:var(--panel);padding:6px 10px;font-size:10px;border-radius:6px;white-space:nowrap}.pilln b{font-size:13px}
+  .legend{font-size:10px;gap:13px;margin-bottom:12px}
+  .tabs{margin:0;gap:4px;border-bottom:1px solid var(--line);padding-bottom:7px}
+  .tab{background:transparent;border:0;border-radius:6px;margin:0;padding:9px 12px;font-size:11px}
+  .tab.active{border:0;background:var(--soft);box-shadow:inset 0 -3px var(--accent)}
+  .view{border:0;background:transparent;border-radius:0;padding:17px 0;box-shadow:none}
+  .view-heading{margin:0 0 14px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+  .view-heading h2{font-size:17px;margin:0 0 3px;color:var(--ink)}.view-heading p{margin:0;font-size:11px;color:var(--muted)}
+  .toolbar{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+  .tool{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;padding:7px 10px;font-size:11px;line-height:1.4}
+  .tool:hover{background:var(--soft)}.tool[aria-pressed="true"]{background:var(--soft);border-color:var(--accent)}
+  input,select{background:var(--panel);font-family:var(--font);font-size:12px;min-width:0;max-width:100%;border-radius:6px}
+  .card,.panel,.exprbox,.bmcard{border-radius:8px;box-shadow:var(--shadow);background:var(--panel)}
+  .card>.hd{background:var(--panel);font-size:13px;padding:14px;flex-wrap:wrap;overflow-wrap:anywhere}
+  .card .bd{border-top:1px solid var(--line);padding-top:10px;overflow:auto}
+  .card>.hd .chip{font-size:10px}.card .hd .caret{color:var(--muted)}
+  #tablesWrap,#relWrap,#securityWrap,#bookmarksWrap{max-height:calc(var(--workspace-vh,1vh) * 69);overflow:auto;padding:1px 4px 1px 1px}
+  #tablesWrap{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start}
+  #tablesWrap>.card{margin:0}
+  #visualsWrap{max-height:calc(var(--workspace-vh,1vh) * 69)}#visualsWrap .pagehdr{overflow-wrap:anywhere;flex-wrap:wrap}
+  #visualsWrap table.vgrid td{overflow-wrap:anywhere}
+  #view-sourcemap{max-height:calc(var(--workspace-vh,1vh) * 78);overflow:auto}
+  table.reltable{min-width:750px}table.reltable th{z-index:1}
+  .wrap{grid-template-columns:240px minmax(0,1fr);gap:14px;align-items:start}
+  .panel{padding:14px;margin-bottom:12px}.panel h3{font-size:11px;letter-spacing:0;text-transform:none;color:var(--ink)}
+  .list{max-height:calc(var(--workspace-vh,1vh) * 55)}.item{padding:10px 8px;font-size:11px;gap:6px;align-items:flex-start;overflow-wrap:anywhere}
+  .item>span:nth-child(2){min-width:0;flex:1}.tname{font-size:9px;max-width:75px;text-align:right}
+  .item .dot{margin-top:4px}.chk{font-size:10px}.objects-hidden .object-sidebar{display:none}.objects-hidden .wrap{grid-template-columns:minmax(0,1fr)}
+  #detail{padding:0;background:transparent;border:0;box-shadow:none;display:grid;grid-template-columns:minmax(0,1fr) 285px;gap:12px}
+  .graph-stage{grid-column:1;grid-row:1 / span 2;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden;position:relative}
+  .canvas-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .canvas-head h3{margin:0;font-size:12px}.canvas-head .toolbar{gap:4px}.canvas-head .tool{padding:5px 8px}
+  .graphwrap{border:0;border-radius:0;background-color:var(--panel);background-image:radial-gradient(var(--canvas-dot) .8px,transparent .8px);background-size:16px 16px;touch-action:pan-x pan-y}
+  #detail .graphwrap{height:calc(var(--workspace-vh,1vh) * 57);max-height:none;min-height:280px}
+  .graphwrap svg{max-width:none}.gnote{padding:8px 12px;border-top:1px solid var(--line);margin:0;background:var(--panel2);font-size:10px}
+  .inspector,.tree-panel{min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:13px;overflow-wrap:anywhere}
+  .inspector{grid-column:2;grid-row:1}.tree-panel{grid-column:2;grid-row:2}
+  .selhdr{font-size:14px;margin-bottom:12px}.selhdr .muted{display:block;margin-top:4px}
+  .summary{font-size:11px;padding:10px;background:var(--panel2);border:0}.impact{gap:5px;margin-bottom:0}.impact .k{font-size:10px;padding:5px 7px}
+  .object-expression{margin:10px 0;font-size:10px;max-height:130px;overflow:auto;background:var(--panel2);padding:9px;border:1px solid var(--line);border-radius:6px;white-space:pre-wrap;overflow-wrap:anywhere;font-family:Consolas,monospace}
+  .tree-panel .cols2{display:block;min-width:100%;width:max-content}.treebranch+.treebranch{margin-top:16px}
+  .tree-scroll{max-height:calc(var(--workspace-vh,1vh) * 32)}.treehdr{font-size:10px;gap:5px}ul.tree{font-size:11px}.rel{font-size:9px}
+  .details-hidden #detail{grid-template-columns:minmax(0,1fr)}.details-hidden .inspector,.details-hidden .tree-panel{display:none}
+  #vlwrap{height:calc(var(--workspace-vh,1vh) * 59);max-height:none;min-height:280px;border:1px solid var(--line);border-radius:8px}
+  .subtab{border-radius:6px;font-size:11px;padding:7px 12px}.subtab.active{color:#252423;background:var(--accent);box-shadow:none}
+  .vlbar select{min-width:0;width:330px;max-width:100%}.vlbar #vlhint,.vllegend{font-size:10px}.vllegend{flex-wrap:wrap;gap:10px}
+  .bmgrid{grid-template-columns:minmax(0,1fr)}.bmcard{overflow-wrap:anywhere}
+  .bmoptions{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0;font-size:10px}.bmoptions span{border:1px solid var(--line);border-radius:5px;padding:3px 6px;background:var(--panel2)}
+  [data-theme="dark"] .bmscope.all,[data-theme="dark"] .bmbadge.show{color:#91d9a2;border-color:#4f805c;background:#253c2c}
+  [data-theme="dark"] .bmscope.sel{color:#91caff;border-color:#486c90;background:#263849}
+  [data-theme="dark"] .bmbadge.hide{color:#ffb3b3;border-color:#995b5b;background:#492b2b}
+  .bmlist li{font-size:11px;flex-wrap:wrap}.bmlist code{font-size:9px;color:var(--muted)}
+  .bookmark-filters{display:flex;gap:10px;margin-bottom:10px}.bookmark-filters input{flex:1}.bookmark-filters select{width:220px}
+  .notice{font-size:11px;color:var(--muted);border-left:3px solid var(--accent);padding:8px 12px;background:var(--panel);margin-bottom:12px}
+  footer{color:var(--muted);font-size:10px;text-align:center;padding:12px;margin-left:60px}footer a{color:inherit}
+  @media(min-width:1600px){#detail{grid-template-columns:minmax(0,1fr) 340px}.wrap{grid-template-columns:260px minmax(0,1fr)}}
+  @media(max-width:1200px){#detail{grid-template-columns:minmax(0,1fr)}.graph-stage,.inspector,.tree-panel{grid-column:1;grid-row:auto}.tree-panel .cols2{display:grid;grid-template-columns:repeat(2,minmax(260px,max-content));gap:16px}.treebranch+.treebranch{margin-top:0}.inspector .summary{margin-bottom:6px}#detail .graphwrap{height:48vh}}
+  @media(max-width:760px){.rail{width:44px;padding:14px 3px}.rail button{width:34px;height:36px;font-size:16px}.rail-brand{transform:scale(.8)}header{margin-left:44px;padding:13px 85px 13px 12px}header h1{font-size:14px;gap:8px}.brand{font-size:13px;padding-right:8px}.themebtn{right:8px;top:15px;padding:6px}.themebtn .ico{display:none}.shell{margin-left:44px;padding:12px 10px 0}.wrap{grid-template-columns:minmax(0,1fr)}.object-sidebar .list{max-height:23vh}.cards{flex-wrap:nowrap;overflow:auto;padding-bottom:4px}.legend{gap:8px}.view-heading h2{font-size:15px}.bookmark-filters{flex-wrap:wrap}.bookmark-filters select{width:100%}.bmgrid{display:block}.bmcard{margin-bottom:12px}.bmhdr{align-items:flex-start}.daxbar label{max-width:100%;display:flex;flex-wrap:wrap}.daxbar select{min-width:0;max-width:100%}.vllegend span:last-child{margin-left:0!important}footer{margin-left:44px}}
+  @media(max-width:1200px){#detail .graphwrap{height:calc(var(--workspace-vh,1vh) * 48)}}
+  @media(max-width:760px){.object-sidebar .list{max-height:calc(var(--workspace-vh,1vh) * 23)}}
+  header{padding:15px 22px}
+  .report-top{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+  .header-actions{display:flex;align-items:center;justify-content:flex-end;gap:14px;margin-left:auto;max-width:100%;min-width:0}
+  .attribution{font-size:10px;line-height:1.6;color:var(--muted);overflow-wrap:anywhere}
+  .attribution a{color:inherit;text-underline-offset:3px}
+  .header-actions .themebtn{position:static;flex:none;margin:0}
+  @media(max-width:760px){header{padding:13px 12px}.header-actions{width:100%}.attribution{font-size:9px}}
+  .fpbadge{background:color-mix(in srgb,var(--FieldParameter) 12%,transparent)}
+  .cgbadge{background:color-mix(in srgb,var(--CalculationItem) 12%,transparent)}
+  .mlist .m,.role.measure{background:color-mix(in srgb,var(--Measure) 12%,transparent)}
+  .role.column{background:color-mix(in srgb,var(--Column) 12%,transparent)}
+  .role.calc{background:color-mix(in srgb,var(--CalculatedColumn) 12%,transparent)}
 </style>
 </head>
 <body>
+<nav class="rail" aria-label="Workspace shortcuts">
+  <div class="rail-brand" aria-label="PowerBI-Agentic"><i></i><i></i><i></i></div>
+  <button type="button" data-target="tables" title="Tables & Columns" aria-label="Tables & Columns">▦</button>
+  <button type="button" data-target="datamodel" title="Data Model" aria-label="Data Model">▦</button>
+  <button type="button" data-target="vlineage" title="Visual Lineage" aria-label="Visual Lineage">⌘</button>
+  <button type="button" data-target="sourcemap" title="DAX" aria-label="DAX">ƒ</button>
+  <button type="button" data-target="visuals" title="Visuals & Fields" aria-label="Visuals & Fields">▥</button>
+  <button type="button" data-target="explorer" title="Dependency Explorer" aria-label="Dependency Explorer">◇</button>
+  <button type="button" data-target="security" title="Security / RLS" aria-label="Security / RLS">♧</button>
+  <button type="button" data-target="bookmarks" title="Bookmarks" aria-label="Bookmarks">⚑</button>
+</nav>
 <header>
+  <div class="report-top">
+  <h1><span class="brand">PowerBI-Agentic</span> Power BI Data Lineage</h1>
+  <div class="header-actions">
+  <div class="attribution">@Power BI Agentic By <a href="https://www.cloudbiexpert.com/" target="_blank" rel="noopener noreferrer">Maruthi Siva Prasad VM</a> · <a href="https://www.linkedin.com/in/maruthi-siva-prasad/" target="_blank" rel="noopener noreferrer">LinkedIn</a> · <a href="https://ko-fi.com/maruthisivaprasadvm" target="_blank" rel="noopener noreferrer">❤️ Support</a></div>
   <button class="themebtn" id="themebtn" type="button" title="Switch light / dark theme">
     <span class="ico">🌙</span><span class="lbl">Dark</span></button>
-  <h1>🔗 Power BI — Data Lineage</h1>
+  </div></div>
   <div class="sub">Model: <b>{{MODEL_NAME}}</b> · Report: <b>{{PBIX_NAME}}</b> · Generated: <b>{{RUN_TIMESTAMP}}</b></div>
 </header>
 <div class="shell">
@@ -283,6 +404,7 @@
     <div class="tab" data-view="visuals">📊 Visuals &amp; Fields</div>
     <div class="tab" data-view="explorer">🔎 Dependency Explorer</div>
     <div class="tab" data-view="security">🛡️ Security (RLS)</div>
+    <div class="tab" data-view="bookmarks">⚑ Bookmarks</div>
   </div>
 
   <!-- ===== Tables view ===== -->
@@ -303,14 +425,14 @@
       <div class="subtab active" data-mode="full">Full Lineage</div>
       <div class="subtab" data-mode="visual">Visual Trace</div>
       <div class="subtab" data-mode="source">Source Trace</div>
-      <div class="subtab" data-mode="bookmarks">🔖 Bookmarks</div>
       <div class="subtab" data-mode="column">Column Impact</div>
     </div>
     <div class="vlbar">
       <select id="vlanchor" style="display:none"></select>
       <span class="muted" id="vlhint"></span>
     </div>
-    <div class="graphwrap" id="vlwrap"></div>
+    <div class="canvas-head"><h3>Lineage canvas</h3><div class="toolbar" data-canvas="vlwrap"></div></div>
+    <div class="graphwrap" id="vlwrap" tabindex="0" aria-label="Visual lineage canvas"></div>
     <div class="vllegend">
       <span><span class="ln static"></span> Static</span>
       <span><span class="ln fp"></span> Field Param</span>
@@ -342,19 +464,16 @@
 
   <!-- ===== Explorer view ===== -->
   <div class="view" id="view-explorer">
+    <div class="view-heading"><div><h2>Dependency Explorer</h2><p>Follow an object upstream to its sources and downstream to its impact.</p></div>
+      <div class="toolbar"><button class="tool" id="toggleObjects" type="button" aria-expanded="true">Objects</button><button class="tool" id="toggleDetails" type="button" aria-expanded="true">Details & tree</button></div></div>
     <div class="wrap">
-      <div>
+      <div class="object-sidebar">
         <div class="panel">
           <h3>Objects</h3>
           <input id="q" placeholder="Search objects…" />
           <select id="ftype"><option value="">All types</option></select>
           <label class="chk"><input type="checkbox" id="orphans" /> Orphans only (nothing downstream)</label>
           <div class="list" id="list"></div>
-        </div>
-        <div class="panel">
-          <h3>Export</h3>
-          <button class="btn" id="dl">⬇ Download lineage JSON</button>
-          <div class="muted" style="margin-top:6px;font-size:12px">nodes + edges for external catalogs (OpenLineage-style).</div>
         </div>
       </div>
       <div>
@@ -369,8 +488,12 @@
   <div class="view" id="view-security">
     <div id="securityWrap"></div>
   </div>
+  <div class="view" id="view-bookmarks">
+    <div class="notice">Report bookmarks from uploaded report metadata. Personal bookmarks stored in the Power BI service are not included.</div>
+    <div class="bookmark-filters"><input id="qb" aria-label="Search bookmarks" placeholder="Search bookmark, group, page or visual…"><select id="bgroup" aria-label="Bookmark group"><option value="">All groups</option></select></div>
+    <div id="bookmarksWrap"></div>
+  </div>
 </div>
-<footer>@Power BI Agentic By <a href="https://www.cloudbiexpert.com/" target="_blank" rel="noopener noreferrer">Maruthi Siva Prasad VM</a> · <a href="https://www.linkedin.com/in/maruthi-siva-prasad/" target="_blank" rel="noopener noreferrer">LinkedIn</a> · <a href="https://ko-fi.com/maruthisivaprasadvm" target="_blank" rel="noopener noreferrer">❤️ Support</a></footer>
 <script>
 const NODES = {{NODES_JSON}};
 const EDGES = {{EDGES_JSON}};
@@ -384,9 +507,10 @@ const BOOKMARKS = {{BOOKMARKS_JSON}};
 const MEASURES = {{MEASURES_JSON}};
 const CALCCOLUMNS = {{CALCCOLUMNS_JSON}};
 const RELATIONSHIPS = {{RELATIONSHIPS_JSON}};
-const esc=t=>(''+(t==null?'':t)).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const esc=t=>(''+(t==null?'':t)).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const byId={}; NODES.forEach(n=>byId[n.id]=n);
-const typeColor=t=>getComputedStyle(document.documentElement).getPropertyValue('--'+t.replace(/ /g,''))||'#888';
+// Keep every artifact marker bound to the legend tokens, including theme changes.
+const typeColor=t=>'var(--'+t.replace(/ /g,'')+',#888)';
 const byLabel=(a,b)=>a.label.localeCompare(b.label);
 const colName=lbl=>{const i=lbl.indexOf('[');return i>=0?lbl.slice(i+1,lbl.lastIndexOf(']')):lbl;};
 
@@ -437,18 +561,18 @@ function buildTables(){
             ${c.hidden?'<span class="muted"> · hidden</span>':''}</td>
         <td class="dtype">${esc(c.dataType||'—')}</td></tr>`).join('')
       || '<tr><td colspan="2" class="muted">no columns</td></tr>';
-    const mhtml=meas.length?`<div class="grp"><span class="dot" style="background:${typeColor('Measure')}"></span>
+    const mhtml=meas.length?`<div class="grp" style="color:${typeColor('Measure')}"><span class="dot" style="background:${typeColor('Measure')}"></span>
         Measures (${meas.length})</div><div class="mlist">${meas.map(m=>`<span class="m">${esc(m.label)}</span>`).join('')}</div>`:'';
     // calculation-group items
     const items=(calcItemsByTable[tn]||[]).slice().sort((a,b)=>(a.Ordinal||0)-(b.Ordinal||0));
-    const cihtml=items.length?`<div class="grp"><span class="dot" style="background:${typeColor('Calculation Item')}"></span>
+    const cihtml=items.length?`<div class="grp" style="color:${typeColor('Calculation Item')}"><span class="dot" style="background:${typeColor('Calculation Item')}"></span>
         Calculation items (${items.length})</div>
         <table class="grid"><thead><tr><th>Item</th><th>DAX</th></tr></thead><tbody>${
         items.map(it=>`<tr><td>${esc(it.Name)}</td>
           <td class="srccol" style="white-space:normal">${esc((it.Expression||'').replace(/\s+/g,' ').slice(0,160))}</td></tr>`).join('')}</tbody></table>`:'';
     // field-parameter exposed fields
     const fp=fieldParamByTable[tn];
-    const fphtml=fp?`<div class="grp"><span class="dot" style="background:${typeColor('Field Parameter')}"></span>
+    const fphtml=fp?`<div class="grp" style="color:${typeColor('Field Parameter')}"><span class="dot" style="background:${typeColor('Field Parameter')}"></span>
         Exposes ${fp.fields.length} field${fp.fields.length!==1?'s':''}</div>
         <table class="grid"><thead><tr><th>Shown as</th><th>Underlying field</th></tr></thead><tbody>${
         fp.fields.map(f=>`<tr><td>${esc(f.display)}</td>
@@ -785,7 +909,7 @@ function buildGraph(id){
   let lbls=`<text class="gcol-label" x="${cx+nodeW/2}" y="12" text-anchor="middle">▣ selected</text>`;
   if(up.length) lbls+=`<text class="gcol-label" x="${padX}" y="12">⬆ upstream — built from</text>`;
   if(dn.length) lbls+=`<text class="gcol-label" x="${W-padX}" y="12" text-anchor="end">downstream — uses it ⬇</text>`;
-  return `<div class="graphwrap"><svg class="lin" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
+  return `<div class="graphwrap" id="explorerCanvas" tabindex="0" aria-label="Dependency graph canvas"><svg class="lin" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
     <defs><marker id="arr" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto">
       <path d="M0,0 L7,3 L0,6 Z" fill="#94a3b8"/></marker></defs>
     ${lbls}${edgesSvg}${nodesSvg}</svg></div>`
@@ -814,16 +938,24 @@ function select(id){
      <span class="k"><b>${dm}</b> dependent measures</span>
      <span class="k"><b>${up.size}</b> upstream objects</span></div>`;
   const trees=`
-    <div class="cols2">
-      <div><div class="treehdr"><span class="b-up">⬆ Upstream</span> what it is built from</div>${treeHtml(subtree(id,bak))}</div>
-      <div><div class="treehdr"><span class="b-down">⬇ Downstream</span> what uses it (impact)</div>${treeHtml(subtree(id,fwd))}</div>
-    </div>`;
+    <div class="tree-scroll"><div class="cols2">
+      <div class="treebranch"><div class="treehdr"><span class="b-up">⬆ Upstream</span> what it is built from</div>${treeHtml(subtree(id,bak))}</div>
+      <div class="treebranch"><div class="treehdr"><span class="b-down">⬇ Downstream</span> what uses it (impact)</div>${treeHtml(subtree(id,fwd))}</div>
+    </div></div>`;
+  const expression=[...MEASURES,...CALCCOLUMNS].find(m=>m.table===n.table&&(m.name===n.label||n.label===m.table+'['+m.name+']'));
   document.getElementById('detail').innerHTML=`
-    <div class="selhdr"><span class="dot" style="background:${typeColor(n.type)}"></span> ${esc(n.label)}
+    <div class="graph-stage"><div class="canvas-head"><h3>Graph view</h3><div class="toolbar" data-canvas="explorerCanvas"></div></div>${buildGraph(id)}</div>
+    <aside class="inspector" aria-label="Selected object details"><div class="selhdr"><span class="dot" style="background:${typeColor(n.type)}"></span> ${esc(n.label)}
       <span class="muted" style="font-size:12px"> · ${esc(n.type)}${n.table?' · '+esc(n.table):''}</span></div>
-    ${summary}${impact}
-    <div class="seclbl">⎔ Graph view</div>${buildGraph(id)}
-    <div class="seclbl" style="margin-top:16px">☰ Tree view</div>${trees}`;
+    ${expression?`<pre class="object-expression">${esc(expression.expr)}</pre>`:''}${summary}${impact}</aside>
+    <section class="tree-panel" aria-label="Dependency tree"><div class="canvas-head"><h3>Tree view</h3><button class="tool" id="treeExpand" type="button">Collapse all</button></div>${trees}</section>`;
+  wireCanvas('explorerCanvas');
+  document.getElementById('treeExpand').onclick=e=>{
+    const collapse=e.currentTarget.textContent==='Collapse all';
+    document.querySelectorAll('#detail li.node>ul').forEach(ul=>ul.style.display=collapse?'none':'');
+    document.querySelectorAll('#detail .tog').forEach(t=>{if(t.parentElement.querySelector('ul'))t.textContent=collapse?'▸':'▾';});
+    e.currentTarget.textContent=collapse?'Expand all':'Collapse all';
+  };
   document.querySelectorAll('#detail .gnode').forEach(el=>el.onclick=()=>select(el.dataset.gid));
   document.querySelectorAll('#detail .nlabel').forEach(el=>el.onclick=()=>select(el.dataset.id));
   document.querySelectorAll('#detail .tog').forEach(el=>el.onclick=()=>{
@@ -837,11 +969,6 @@ function defaultSelect(){
     const d=descendantsCount(n.id,fwd).size; if(d>bestN){bestN=d;best=n.id;}});
   if(best) select(best);
 }
-document.getElementById('dl').onclick=()=>{
-  const blob=new Blob([JSON.stringify({model:"{{MODEL_NAME}}",nodes:NODES,edges:EDGES},null,1)],{type:'application/json'});
-  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='lineage.json'; a.click();
-};
-
 /* ---------- Visual Lineage (4-column flow) ---------- */
 const VL=(function(){
   const SHOWN=new Set(['Source','Table','Measure','Calculation Item','Visual','Page']);
@@ -911,6 +1038,7 @@ const VL=(function(){
     document.getElementById('vlwrap').innerHTML=
       `<svg class="lin" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${hdr}${e}${nraw}</svg>`;
     document.querySelectorAll('#vlwrap .fnode').forEach(g=>g.onclick=()=>vlClickNode(g.dataset.sid));
+    wireCanvas('vlwrap');
   }
   return {render,shownId};
 })();
@@ -919,36 +1047,37 @@ const VLMODES={
   full:{dir:null,types:null,hint:'Every source → table → measure → visual. Use the other tabs to isolate one thread.'},
   visual:{dir:'up',types:['Visual','Page'],hint:'Pick a visual or page to light up everything upstream that feeds it.'},
   source:{dir:'down',types:['Source'],hint:'Pick a data source to light up everything downstream it feeds.'},
-  bookmarks:{bookmarks:true,hint:'Every bookmark in this report and the visuals it applies to (and whether it shows or hides each).'},
   column:{dir:'down',types:['Column','Calculated Column'],hint:'Pick a column to see every measure and visual it flows into.'}
 };
 function renderBookmarks(){
-  const wrap=document.getElementById('vlwrap');
+  const wrap=document.getElementById('bookmarksWrap');
   if(!BOOKMARKS||!BOOKMARKS.length){
-    wrap.innerHTML='<div class="empty">This report has no bookmarks. '
-      +'Bookmarks live in the report\'s <code>definition/bookmarks/</code> folder — '
-      +'add some in Power BI (View → Bookmarks) and re-run.</div>';
+    wrap.innerHTML='<div class="panel"><h3>No report bookmark metadata available</h3><p class="muted">The uploaded files may contain no report bookmarks, omit the report layer, or use an unsupported bookmark format. Include the PBIP/PBIR report’s <code>definition/bookmarks/</code> folder to inspect report bookmarks. Legacy binary PBIX bookmark extraction is not supported by this browser workflow.</p></div>';
     return;
   }
+  const q=document.getElementById('qb').value.toLowerCase(), group=document.getElementById('bgroup').value;
+  const matches=BOOKMARKS.filter(b=>(!group||(b.group||'(Ungrouped)')===group)&&(!q||JSON.stringify(b).toLowerCase().includes(q)));
   const stateBadge=s=>s==='hidden'
     ?'<span class="bmbadge hide">hidden</span>'
-    :'<span class="bmbadge show">shown</span>';
-  const cards=BOOKMARKS.map(b=>{
+    :s==='shown'?'<span class="bmbadge show">shown</span>':'<span class="bmbadge">not captured</span>';
+  const cards=matches.map(b=>{
     const vis=(b.visuals||[]).map(v=>
       `<li><span class="bmv">${esc(v.type)}</span>`
-      +`<span class="muted"> · ${esc(v.page||'—')}</span> ${stateBadge(v.state)}</li>`).join('')
+      +`<span class="muted"> · ${esc(v.page||'—')}</span> ${stateBadge(v.state)}<code>${esc(v.id)}</code></li>`).join('')
       || '<li class="muted">No visuals captured.</li>';
-    const scope=b.applyToAll
+    const scope=b.applyToAll===true
       ? '<span class="bmscope all">all visuals</span>'
-      : `<span class="bmscope sel">selected visuals (${(b.visuals||[]).length})</span>`;
+      : b.applyToAll===false?`<span class="bmscope sel">selected visuals (${(b.visuals||[]).length})</span>`:'<span class="bmscope">scope not captured</span>';
     const grp=b.group?`<span class="k bmgrp">📁 ${esc(b.group)}</span>`:'';
     const pg=b.page?`<span class="k">📄 ${esc(b.page)}</span>`:'';
+    const options=Object.entries(b.options||{}).map(([key,value])=>`<span>${esc(key)}: <b>${esc(typeof value==='object'?JSON.stringify(value):value)}</b></span>`).join('');
     return `<div class="bmcard">
       <div class="bmhdr"><b class="bmname">🔖 ${esc(b.displayName)}</b>${grp}${pg}${scope}</div>
+      <div class="muted" style="font-size:10px">${esc(b.name)}</div><div class="bmoptions">${options||'<span>Bookmark options not captured</span>'}</div>
       <ul class="bmlist">${vis}</ul></div>`;
   }).join('');
-  wrap.innerHTML=`<div class="bmcount">${BOOKMARKS.length} bookmark${BOOKMARKS.length===1?'':'s'} in this report</div>`
-    +`<div class="bmgrid">${cards}</div>`;
+  wrap.innerHTML=`<div class="bmcount">${matches.length} of ${BOOKMARKS.length} report bookmarks</div>`
+    +`<div class="bmgrid">${cards||'<div class="empty">No bookmarks match these filters.</div>'}</div>`;
 }
 function vlTrace(anchorId,dir){
   const adj=dir==='up'?bak:fwd, seen=new Set([anchorId]), st=[anchorId];
@@ -972,7 +1101,6 @@ function vlFillAnchor(){
   const m=VLMODES[vlMode], sel=document.getElementById('vlanchor');
   const legend=document.querySelector('.vllegend');
   document.getElementById('vlhint').textContent=m.hint;
-  if(m.bookmarks){sel.style.display='none'; if(legend)legend.style.display='none'; renderBookmarks(); return;}
   if(legend)legend.style.display='';
   if(!m.types){sel.style.display='none'; VL.render(null); return;}
   sel.style.display='';
@@ -991,18 +1119,54 @@ function buildVisualLineage(){
 }
 
 /* ---------- tabs + wiring ---------- */
-document.querySelectorAll('.tab').forEach(tab=>tab.onclick=()=>{
-  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+function activateTab(view){
+  if(!document.getElementById('view-'+view))return;
+  document.querySelectorAll('.tab').forEach(t=>{const active=t.dataset.view===view;t.classList.toggle('active',active);t.setAttribute('aria-selected',active);t.tabIndex=active?0:-1;});
+  document.querySelectorAll('.rail button').forEach(t=>{const active=t.dataset.target===view;t.classList.toggle('active',active);t.setAttribute('aria-pressed',active);});
   document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
-  tab.classList.add('active');
-  document.getElementById('view-'+tab.dataset.view).classList.add('active');
+  document.getElementById('view-'+view).classList.add('active');
+  try{history.replaceState(null,'','#'+view);}catch(e){}
+}
+const navPaths={tables:'M3 3h18v18H3z M3 9h18 M9 3v18',datamodel:'M3 3h6v6H3z M15 15h6v6h-6z M9 6h9v9',vlineage:'M3 9h5v6H3z M16 2h5v6h-5z M16 16h5v6h-5z M8 12h4V5h4 M12 12v7h4',sourcemap:'M16 3h-3c-2 0-3 2-3 4l-2 10c0 2-1 4-4 4 M5 10h11',visuals:'M4 14h3v7H4z M11 8h3v13h-3z M18 3h3v18h-3z',explorer:'M12 3l9 9-9 9-9-9z M7 12h10 M12 7v10',security:'M12 2l8 4v6c0 5-8 10-8 10S4 17 4 12V6z',bookmarks:'M6 3h12v19l-6-5-6 5z'};
+const navIcon=id=>`<svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="${navPaths[id]}"/></svg>`;
+document.querySelectorAll('.tab').forEach(t=>{const label=t.textContent.replace(/^[^A-Za-z]+/,'');t.innerHTML=navIcon(t.dataset.view)+label;});
+document.querySelectorAll('.rail button').forEach(b=>b.innerHTML=navIcon(b.dataset.target));
+document.querySelector('.tabs').setAttribute('role','tablist');
+document.querySelector('.tabs').setAttribute('aria-label','Data lineage views');
+document.querySelectorAll('.tab').forEach(tab=>{
+  tab.setAttribute('role','tab');tab.id='tab-'+tab.dataset.view;tab.setAttribute('aria-controls','view-'+tab.dataset.view);
+  tab.onclick=()=>activateTab(tab.dataset.view);
+  tab.onkeydown=e=>{const tabs=[...document.querySelectorAll('.tab')],i=tabs.indexOf(tab);
+    if(['ArrowRight','ArrowLeft','Home','End'].includes(e.key)){e.preventDefault();const next=tabs[e.key==='Home'?0:e.key==='End'?tabs.length-1:(i+(e.key==='ArrowRight'?1:tabs.length-1))%tabs.length];activateTab(next.dataset.view);next.focus();}
+    if(e.key==='Enter'||e.key===' '){e.preventDefault();tab.click();}};
+  const view=document.getElementById('view-'+tab.dataset.view);view.setAttribute('role','tabpanel');view.setAttribute('aria-labelledby',tab.id);
 });
+document.querySelectorAll('.rail button').forEach(b=>b.onclick=()=>activateTab(b.dataset.target));
+const headings={tables:['Tables & Columns','Browse the model’s tables, columns, measures and calculation groups.'],datamodel:['Data Model','Explore relationships, cardinality and filter direction.'],vlineage:['Visual Lineage','Trace sources, tables, measures and report visuals.'],sourcemap:['DAX library','Inspect measure and calculated column expressions.'],visuals:['Visuals & Fields','See the fields and measures used by each report visual.'],security:['Security / RLS','Review model roles and table permission expressions.'],bookmarks:['Report Bookmarks','Explore saved report states, target pages and affected visuals.']};
+Object.entries(headings).forEach(([id,[title,sub]])=>document.getElementById('view-'+id).insertAdjacentHTML('afterbegin',`<div class="view-heading"><div><h2>${title}</h2><p>${sub}</p></div></div>`));
+['Objects','Details'].forEach((name,i)=>document.getElementById('toggle'+name).onclick=e=>{const view=document.getElementById('view-explorer');const hidden=view.classList.toggle(i?'details-hidden':'objects-hidden');e.currentTarget.setAttribute('aria-expanded',!hidden);});
+function wireCanvas(id){
+  const wrap=document.getElementById(id),svg=wrap&&wrap.querySelector('svg');if(!svg)return;
+  const bar=document.querySelector('[data-canvas="'+id+'"]');if(!bar)return;
+  const width=+svg.getAttribute('width'),height=+svg.getAttribute('height');let scale=1;
+  bar.innerHTML='<button type="button" class="tool" data-zoom="fit">Fit</button><button type="button" class="tool" data-zoom="out" aria-label="Zoom out">−</button><button type="button" class="tool" data-zoom="reset" title="Reset zoom">100%</button><button type="button" class="tool" data-zoom="in" aria-label="Zoom in">+</button>';
+  const set=value=>{scale=Math.max(.05,Math.min(3,value));svg.style.width=(width*scale)+'px';svg.style.height=(height*scale)+'px';bar.querySelector('[data-zoom="reset"]').textContent=Math.round(scale*100)+'%';};
+  bar.querySelectorAll('button').forEach(b=>b.onclick=()=>{const action=b.dataset.zoom;set(action==='fit'?Math.min(1,(wrap.clientWidth-24)/width,(wrap.clientHeight-24)/height):action==='reset'?1:scale*(action==='in'?1.2:1/1.2));});
+  let drag=null;
+  wrap.onpointerdown=e=>{if(e.button!==0||e.target.closest('.gnode,.fnode'))return;drag={x:e.clientX,y:e.clientY,left:wrap.scrollLeft,top:wrap.scrollTop};wrap.setPointerCapture(e.pointerId);wrap.style.cursor='grabbing';};
+  wrap.onpointermove=e=>{if(drag){wrap.scrollLeft=drag.left+drag.x-e.clientX;wrap.scrollTop=drag.top+drag.y-e.clientY;}};
+  wrap.onpointerup=wrap.onpointercancel=()=>{drag=null;wrap.style.cursor='';};
+}
+const groups=[...new Set(BOOKMARKS.map(b=>b.group||'(Ungrouped)'))].sort();
+groups.forEach(g=>{const o=document.createElement('option');o.value=o.textContent=g;document.getElementById('bgroup').appendChild(o);});
+['qb','bgroup'].forEach(id=>document.getElementById(id).addEventListener('input',renderBookmarks));
 document.getElementById('qt').addEventListener('input',buildTables);
 document.getElementById('qr').addEventListener('input',buildDataModel);
 document.getElementById('qv').addEventListener('input',buildVisuals);
 ['q','ftype'].forEach(id=>document.getElementById(id).addEventListener('input',renderList));
 document.getElementById('orphans').addEventListener('change',renderList);
 cards();fillTypes();buildTables();buildDataModel();buildSourceMap();buildVisuals();buildSecurity();buildVisualLineage();renderList();defaultSelect();
+renderBookmarks();activateTab(location.hash.slice(1)||'tables');
 (function(){var r=document.documentElement,b=document.getElementById('themebtn');if(!b)return;
   function p(){var d=r.getAttribute('data-theme')==='dark';b.querySelector('.ico').textContent=d?'☀️':'🌙';b.querySelector('.lbl').textContent=d?'Light':'Dark';}
   p();b.onclick=function(){var n=r.getAttribute('data-theme')==='dark'?'light':'dark';r.setAttribute('data-theme',n);try{localStorage.setItem('pbai-theme',n);}catch(e){}p();};})();

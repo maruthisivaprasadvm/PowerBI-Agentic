@@ -16,6 +16,7 @@ Output:
 """
 import json
 from pathlib import Path
+from build_samples import build as build_samples
 
 ROOT = Path(__file__).resolve().parents[1]          # repo root (this script lives in tools/)
 ASSETS = ROOT / "assets"                             # where the browser app's JS lives
@@ -24,7 +25,7 @@ ASSETS = ROOT / "assets"                             # where the browser app's J
 SCRIPTS = [
     "load_tmdl.py", "mquery.py", "build_lineage.py",
     "find_unused_artifacts.py", "evaluate_bpa.py",
-    "render_report.py", "fonts.py",
+    "render_report.py", "fonts.py", "report_utils.py",
 ]
 TEMPLATES = [
     "bpa-report-template.html", "unused-report-template.html",
@@ -59,7 +60,7 @@ def build():
         "// Regenerate (python build_web.py) whenever a parser/template/rule file changes.\n"
         "// Inlines the app's Python/templates/rules so nothing is fetched as a .py file\n"
         "// (some corporate proxies, e.g. Zscaler, block .py downloads with HTTP 403).\n"
-        "window.PBIP_FILES = " + json.dumps(bundle, ensure_ascii=False) + ";\n",
+        "globalThis.PBIP_FILES = " + json.dumps(bundle, ensure_ascii=False) + ";\n",
         encoding="utf-8")
 
     total = sum(len(v) for v in bundle.values())
@@ -67,6 +68,7 @@ def build():
           f"and manifest.json:")
     for m in manifest:
         print("  ", m)
+    build_samples()
 
 
 if __name__ == "__main__":

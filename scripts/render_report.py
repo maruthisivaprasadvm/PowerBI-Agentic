@@ -22,6 +22,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import fonts  # noqa: E402  (embeds the iA Writer webfonts)
+from report_utils import html_text, json_script
 TEMPLATE = ROOT / "templates" / "bpa-report-template.html"
 
 
@@ -40,14 +41,14 @@ def render(results, model_name, rule_set, out_path=None):
     not_eval = sum(1 for r in results if r.get("status") == "Not Evaluated")
     timestamp = datetime.now()
     repl = {
-        "{{MODEL_NAME}}": model_name,
-        "{{RULE_SET}}": rule_set,
+        "{{MODEL_NAME}}": html_text(model_name),
+        "{{RULE_SET}}": html_text(rule_set),
         "{{RUN_TIMESTAMP}}": timestamp.strftime("%Y-%m-%d %H:%M:%S"),
         "{{TOTAL}}": str(total),
         "{{PASSED}}": str(passed),
         "{{FAILED}}": str(failed),
         "{{NOT_EVALUATED}}": str(not_eval),
-        "{{RESULTS_JSON}}": json.dumps(results, ensure_ascii=False),
+        "{{RESULTS_JSON}}": json_script(results),
     }
     for k, v in repl.items():
         html = html.replace(k, v)

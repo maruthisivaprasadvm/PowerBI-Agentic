@@ -90,7 +90,7 @@ def run(agent, workdir, model_name=None):
             m = evaluate_bpa.load_model(str(jpath))
             results = evaluate_bpa.evaluate(m, evaluate_bpa.load_rules("all"))
             out = render_report.render(results, name, "all")
-            npass = sum(1 for r in results if r.get("status") == "Pass")
+            npass = sum(1 for r in results if str(r.get("status", "")).startswith("Pass"))
             nfail = sum(1 for r in results if r.get("status") == "Fail")
             return {"status": "ok", "agent": agent, "model": name,
                     "html": Path(out).read_text(encoding="utf-8"),

@@ -1,17 +1,17 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>BPA Report — {{MODEL_NAME}}</title>
-<script>(function(){try{var t=localStorage.getItem('pbai-theme')||((window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','light');}})();</script>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
   :root{
     --bg:#f6f4f1; --panel:rgba(255,255,255,.64); --panel2:rgba(255,255,255,.46); --ink:#252423; --body:#484644; --muted:#797775;
     --line:rgba(37,36,35,.14); --pass:#107c10; --fail:#d64550; --na:#797775; --ne:#e8a33d;
     --pass-bar:#6ccaa7; --fail-bar:#f09bac;     /* soft pastel bar fills */
-    --s1:#118dff; --s2:#13a10e; --s3:#d9b300; --s4:#e66c37; --s5:#d64550;
+    /* S1 is the highest priority; S5 is the lowest. */
+    --s1:#d64550; --s2:#e66c37; --s3:#d9b300; --s4:#13a10e; --s5:#118dff; --focus:#118dff;
     --accent:#f2c811; --accent-dark:#d9b300; --soft:rgba(242,200,17,.14);
     --grad:linear-gradient(100deg,#f2c811,#efa42a); --glass-brd:rgba(255,255,255,.72); --blur:14px;
     --shadow:0 8px 28px rgba(37,36,35,.12),0 2px 8px rgba(37,36,35,.08);
@@ -21,7 +21,7 @@
     --bg:#1b1a19; --panel:rgba(45,44,43,.54); --panel2:rgba(45,44,43,.38); --ink:#f3f2f1; --body:#d2d0ce; --muted:#a19f9d;
     --line:rgba(255,255,255,.14); --pass:#5bc873; --fail:#ff6b74; --na:#a19f9d; --ne:#f5bf5f;
     --pass-bar:#3fae89; --fail-bar:#d57892;     /* soft pastel bar fills (dark) */
-    --s1:#5ab0ff; --s2:#54c45a; --s3:#e4c860; --s4:#f0956a; --s5:#ff6b74;
+    --s1:#ff6b74; --s2:#f0956a; --s3:#e4c860; --s4:#54c45a; --s5:#5ab0ff; --focus:#5ab0ff;
     --accent:#f2c811; --accent-dark:#ffd633; --soft:rgba(242,200,17,.20);
     --grad:linear-gradient(100deg,#f2c811,#e8a33d); --glass-brd:rgba(255,255,255,.14);
     --shadow:0 10px 34px rgba(0,0,0,.46),0 2px 10px rgba(0,0,0,.32);
@@ -86,134 +86,264 @@
   details summary{cursor:pointer;color:var(--accent-dark);font-weight:600}
   .desc{color:var(--muted);font-size:12px;margin-top:4px;max-width:520px}
   footer{color:var(--muted);font-size:12px;text-align:center;padding:24px}
+  .report-top{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+  .header-actions{display:flex;align-items:center;justify-content:flex-end;gap:14px;margin-left:auto;max-width:100%;min-width:0}
+  .attribution{font-size:10px;line-height:1.6;color:#484644;overflow-wrap:anywhere}
+  .attribution a{color:inherit;text-underline-offset:3px}
+  .header-actions .themebtn{position:static;flex:none;margin:0}
+  @media(max-width:760px){header{padding:16px 12px}.header-actions{width:100%}.attribution{font-size:9px}}
+  /* Canvas workspace, matching the Data Lineage and Unused Artifacts reports. */
+  :root{--bg:#f5f6f8;--panel:#fff;--panel2:#fafbfc;--line:#e0e3e8;--muted:#68717c;--shadow:0 2px 8px rgba(30,40,50,.035);--na-bar:#b8bec8;--ne-bar:#edc77a}
+  [data-theme="dark"]{--bg:#17191e;--panel:#202329;--panel2:#262a31;--line:#383e47;--muted:#a9b1bc;--shadow:none;--na-bar:#727d90;--ne-bar:#b78c40}
+  html{scrollbar-gutter:stable}body{background:var(--bg);font-size:13px}body::before,body::after{display:none}
+  header,.card,.panel,table{backdrop-filter:none;-webkit-backdrop-filter:none}
+  button,input,select{font-family:var(--font)}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible,tr:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+  header{margin-left:60px;padding:15px 22px;background:var(--panel);color:var(--ink);border-bottom:1px solid var(--line);box-shadow:none}
+  header h1{font-size:18px;color:var(--ink);letter-spacing:0;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+  .brand{font-size:16px;border-right:2px solid var(--accent);padding-right:18px;letter-spacing:-.7px}
+  header .sub{font-size:10px;color:var(--muted);overflow-wrap:anywhere;margin-top:7px}header .sub b{color:var(--body);font-weight:400}
+  .attribution{color:var(--muted)}.themebtn{border:1px solid var(--line);color:var(--ink);background:var(--panel2);border-radius:7px;font:12px var(--font);backdrop-filter:none}.themebtn:hover{background:var(--soft)}
+  .rail{position:fixed;inset:0 auto 0 0;width:60px;background:#24272d;display:flex;flex-direction:column;align-items:center;gap:12px;padding:18px 7px;z-index:10}
+  .rail-brand{width:32px;height:29px;display:flex;align-items:flex-end;gap:3px;margin-bottom:20px}.rail-brand i{width:8px;background:var(--accent);border-radius:2px}.rail-brand i:nth-child(1){height:12px}.rail-brand i:nth-child(2){height:20px}.rail-brand i:nth-child(3){height:28px}
+  .rail button{height:40px;width:42px;border:0;border-radius:7px;background:transparent;color:#c8cdd5}.rail button.active{background:var(--accent);color:#252423}.rail button:hover{box-shadow:inset 0 0 0 1px #848a94}
+  .nav-icon{width:15px;height:15px;flex:none}.rail .nav-icon{width:21px;height:21px}
+  .wrap{max-width:none;margin:0 0 0 60px;padding:16px 22px}
+  .cards{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}.card{padding:6px 10px;border-radius:6px;border-color:var(--line)!important;display:flex;align-items:baseline;gap:7px}
+  .card .n{font-size:13px;line-height:1.5}.card .l{font-size:10px;margin:0;text-transform:none;letter-spacing:0}
+  .legend{display:flex;align-items:center;flex-wrap:wrap;gap:13px;color:var(--muted);font-size:10px;margin-bottom:12px}.legend span{display:inline-flex;align-items:center;gap:5px}
+  .dot{width:9px;height:9px;border-radius:2px;display:inline-block;flex:none;background:var(--marker,var(--muted))}
+  .tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);padding-bottom:7px;overflow-x:auto;margin-bottom:17px}
+  .tab{display:inline-flex;align-items:center;gap:7px;white-space:nowrap;background:transparent;border:0;border-radius:6px;padding:9px 12px;color:var(--muted);font-size:11px;font-weight:600}
+  .tab.active{background:var(--soft);color:var(--ink);box-shadow:inset 0 -3px var(--accent)}
+  .view{display:none;min-width:0}.view.active{display:block}
+  .view-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}.view-heading h2{font-size:17px;color:var(--ink);margin:0 0 3px}.view-heading p{font-size:11px;color:var(--muted);margin:0}
+  .toolbar{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.tool{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;padding:7px 10px;font-size:11px;line-height:1.4}.tool:hover{background:var(--soft)}
+  .workspace{display:grid;grid-template-columns:220px minmax(0,1fr) 300px;gap:14px;align-items:start}.workspace>*{min-width:0}
+  .panel{padding:14px;border-radius:8px;border-color:var(--line)!important;margin:0 0 12px}.panel h3{font-size:12px;text-transform:none;letter-spacing:0;color:var(--ink);margin:0 0 12px}
+  .controls{display:block;margin:0}.controls label{display:block;font-size:10px;color:var(--muted);margin-bottom:5px}.controls input,.controls select{display:block;width:100%;max-width:100%;min-width:0;font-size:12px;border-radius:6px;margin-bottom:13px}
+  .filter-note{font-size:10px;color:var(--muted);line-height:1.7;border-top:1px solid var(--line);padding-top:12px;margin-top:14px}
+  .results-panel{padding:0;overflow:hidden}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px;border-bottom:1px solid var(--line)}.panel-head h3{margin:0;font-size:12px}.result-count{font-size:10px;color:var(--muted)}
+  .table-scroll{max-height:calc(var(--workspace-vh,1vh) * 62);overflow:auto}.table-scroll:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+  table{min-width:1000px;border:0;border-radius:0;box-shadow:none;table-layout:fixed;overflow:visible}col.c-status{width:125px}col.c-sev{width:75px}col.c-cat{width:160px}col.c-name{width:235px}col.c-count{width:90px}col.c-objects{width:315px}
+  th,td{font-size:11px;padding:11px 12px;overflow-wrap:anywhere}th{position:sticky;top:0;z-index:1;padding:0;background:var(--panel2);text-transform:none;letter-spacing:0;font-size:10px}
+  th button{font:inherit;color:inherit;border:0;background:transparent;text-align:left;padding:11px 12px;width:100%;display:flex;justify-content:space-between;gap:6px}.plain-th{padding:11px 12px}
+  tbody tr{cursor:pointer}tbody tr.selected td{background:var(--soft)}tbody tr.selected td:first-child{box-shadow:inset 3px 0 var(--accent)}tr:hover td{background:color-mix(in srgb,var(--accent) 8%,var(--panel))}
+  .badge{font-size:10px;padding:3px 7px;max-width:100%;overflow-wrap:anywhere}.b-pass{background:color-mix(in srgb,var(--pass) 12%,transparent)}.b-fail{background:color-mix(in srgb,var(--fail) 12%,transparent)}.b-na{background:color-mix(in srgb,var(--na) 12%,transparent)}.b-ne{background:color-mix(in srgb,var(--ne) 12%,transparent)}
+  .sev{display:inline-flex;align-items:center;gap:5px;width:auto;height:auto;line-height:1.5;padding:3px 5px;font-size:10px;color:var(--ink);background:var(--panel2);border:1px solid var(--line);white-space:nowrap}.sev::before{content:'';width:7px;height:7px;border-radius:2px;background:var(--severity-color,var(--muted))}
+  .viol,.desc{font-size:10px}.viol code{font-size:10px;white-space:normal;overflow-wrap:anywhere}.rule-id{font-size:9px;color:var(--muted);margin-top:4px}.desc{line-height:1.7}
+  details summary{color:var(--body);font-size:10px;margin-top:8px;text-decoration:underline;text-underline-offset:3px}.table-note{font-size:10px;color:var(--muted);margin:0;padding:10px 12px;border-top:1px solid var(--line);background:var(--panel2)}
+  .detail-title{font-size:14px;color:var(--ink);margin:0 0 6px;overflow-wrap:anywhere}.detail-meta{font-size:10px;color:var(--muted);margin-bottom:14px;overflow-wrap:anywhere}.detail-scroll{max-height:calc(var(--workspace-vh,1vh) * 68);overflow:auto}
+  .detail-copy{font-size:11px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--panel2);padding:11px;border-radius:6px}.object-list{list-style:none;padding:0;margin:0;max-height:calc(var(--workspace-vh,1vh) * 25);overflow:auto}.object-list li{padding:7px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.object-list code{font:10px Consolas,monospace;color:var(--ink)}
+  .filters-hidden .filter-panel,.details-hidden .details-panel{display:none}.filters-hidden .workspace{grid-template-columns:minmax(0,1fr) 300px}.details-hidden .workspace{grid-template-columns:220px minmax(0,1fr)}.filters-hidden.details-hidden .workspace{grid-template-columns:minmax(0,1fr)}
+  .overview-scroll{max-height:calc(var(--workspace-vh,1vh) * 69);overflow:auto}.chart-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:10px;color:var(--muted);margin:12px 0}.chart-legend span{display:inline-flex;align-items:center;gap:6px}
+  .bar{display:grid;grid-template-columns:200px minmax(60px,1fr) 150px;gap:12px;font-size:11px;margin:18px 0}.bar .name,.bar .val{width:auto}.bar .track{height:12px;border-radius:4px}.bar .fillna{background:var(--na-bar);height:100%}.bar .fillne{background:var(--ne-bar);height:100%}.bar .val{font-size:10px;color:var(--muted)}
+  .bar-filter{border:0;background:transparent;color:var(--ink);font:inherit;padding:0;text-align:left;text-decoration:underline;text-underline-offset:3px}.bar-filter:hover{color:var(--focus)}.bar .name{display:flex;gap:7px;align-items:center}.empty{padding:24px;font-size:12px;color:var(--muted)}
+  @media(max-width:1200px){.workspace{grid-template-columns:220px minmax(0,1fr)}.details-panel{grid-column:1 / -1}.filters-hidden .workspace{grid-template-columns:minmax(0,1fr)}.detail-scroll{max-height:none}}
+  @media(max-width:760px){.rail{width:44px;padding:14px 3px}.rail button{width:34px;height:36px}.rail-brand{transform:scale(.8)}header{margin-left:44px;padding:13px 12px}header h1{font-size:14px;gap:8px}.brand{font-size:13px;padding-right:8px}.wrap{margin-left:44px;padding:12px 10px}.themebtn{padding:6px}.themebtn .ico{display:none}.cards{flex-wrap:nowrap;overflow:auto;padding-bottom:4px}.card{flex:none}.legend{gap:8px}.workspace,.details-hidden .workspace{grid-template-columns:minmax(0,1fr)}.filter-panel,.details-panel{grid-column:1}.view-heading h2{font-size:15px}.bar{grid-template-columns:minmax(0,1fr) auto;gap:7px;margin:20px 0}.bar .track{grid-column:1 / -1;grid-row:2}.bar .val{grid-column:2;grid-row:1}.table-scroll{max-height:calc(var(--workspace-vh,1vh) * 55)}}
+  .summary-scroll{max-width:100%;overflow:auto}
+  table.overview-table{min-width:880px;table-layout:fixed;border-collapse:collapse}
+  .overview-table col.summary-label{width:200px}.overview-table col.summary-count{width:80px}.overview-table col.summary-na{width:115px}.overview-table col.summary-ne{width:125px}
+  .overview-table th,.overview-table td{padding:11px 12px;font-size:11px}
+  .overview-table thead th{font-size:10px;cursor:default}
+  .overview-table tbody th{position:static;background:transparent;font-weight:400;color:var(--body);cursor:default}
+  .overview-table .numeric{text-align:right;font-variant-numeric:tabular-nums}
+  .overview-table tbody tr{cursor:default}.overview-table tbody tr:hover td{background:transparent}
+  .overview-table .bar-filter{display:inline;width:auto;padding:0;font-size:11px}
+  .overview-table .track{display:flex;width:100%;min-width:60px;height:12px;overflow:hidden;background:var(--panel2);border-radius:4px}
+  .overview-table .fillp{background:var(--pass-bar)}.overview-table .fillf{background:var(--fail-bar)}.overview-table .fillna{background:var(--na-bar)}.overview-table .fillne{background:var(--ne-bar)}
+  .overview-table .severity-label{display:flex;align-items:center;gap:7px}
+  table.severity-table{min-width:560px}
 </style>
 </head>
 <body>
+<nav class="rail" aria-label="Best practice analyzer views">
+  <div class="rail-brand" aria-label="PowerBI-Agentic"><i></i><i></i><i></i></div>
+  <button type="button" data-target="rules" title="Rule Explorer" aria-label="Rule Explorer"></button>
+  <button type="button" data-target="overview" title="Evaluation Overview" aria-label="Evaluation Overview"></button>
+</nav>
 <header>
+  <div class="report-top"><h1><span class="brand">PowerBI-Agentic</span> Best Practice Analyzer</h1>
+  <div class="header-actions">
+  <div class="attribution">@Power BI Agentic By <a href="https://www.cloudbiexpert.com/" target="_blank" rel="noopener noreferrer">Maruthi Siva Prasad VM</a> · <a href="https://www.linkedin.com/in/maruthi-siva-prasad/" target="_blank" rel="noopener noreferrer">LinkedIn</a> · <a href="https://ko-fi.com/maruthisivaprasadvm" target="_blank" rel="noopener noreferrer">❤️ Support</a></div>
   <button class="themebtn" id="themebtn" type="button" title="Switch light / dark theme">
     <span class="ico">🌙</span><span class="lbl">Dark</span></button>
-  <h1>Power BI — Best Practice Analyzer Report</h1>
+  </div></div>
   <div class="sub">Model: <b>{{MODEL_NAME}}</b> &nbsp;·&nbsp; Rule set: <b>{{RULE_SET}}</b>
     &nbsp;·&nbsp; Generated: <b>{{RUN_TIMESTAMP}}</b></div>
 </header>
 
 <div class="wrap">
   <div class="cards" id="cards"></div>
-
-  <div class="grid2">
-    <div class="panel"><h3>Pass vs Fail by category</h3><div id="catbars"></div></div>
-    <div class="panel"><h3>Failures by severity</h3><div id="sevbars"></div></div>
+  <div class="legend" id="severityLegend" aria-label="Severity colours"></div>
+  <div class="tabs" role="tablist" aria-label="Best practice analyzer views">
+    <button class="tab active" type="button" id="tab-rules" data-view="rules" role="tab" aria-controls="view-rules">Rule Explorer</button>
+    <button class="tab" type="button" id="tab-overview" data-view="overview" role="tab" aria-controls="view-overview">Evaluation Overview</button>
   </div>
-
+  <section class="view active" id="view-rules" role="tabpanel" aria-labelledby="tab-rules">
+    <div class="view-heading"><div><h2>Rule Explorer</h2><p>Review rule outcomes, offending objects and remediation guidance.</p></div><div class="toolbar"><button class="tool" id="toggleFilters" type="button" aria-expanded="true">Filters</button><button class="tool" id="toggleDetails" type="button" aria-expanded="true">Details</button></div></div>
+    <div class="workspace"><aside class="panel filter-panel" aria-label="Rule filters"><h3>Find rules</h3>
   <div class="controls">
-    <input id="q" placeholder="Search rule name, category, or object…" />
+    <label for="q">Search</label><input id="q" placeholder="Search rule name, category, or object…" />
+    <label for="fstatus">Outcome</label>
     <select id="fstatus">
       <option value="">All statuses</option>
       <option value="Fail">Fail</option>
-      <option value="Pass">Pass</option>
+      <option value="Pass">Pass (including N/A)</option>
       <option value="Pass (N/A)">Pass (N/A)</option>
       <option value="Not Evaluated">Not Evaluated</option>
     </select>
-    <select id="fcat"><option value="">All categories</option></select>
+    <label for="fcat">Category</label><select id="fcat"><option value="">All categories</option></select>
+    <label for="fsev">Severity</label>
     <select id="fsev">
       <option value="">All severities</option>
-      <option value="5">5</option><option value="4">4</option><option value="3">3</option>
-      <option value="2">2</option><option value="1">1</option>
+      <option value="1">1</option><option value="2">2</option><option value="3">3</option>
+      <option value="4">4</option><option value="5">5</option>
     </select>
   </div>
-
-  <table id="tbl">
+    <button class="tool" id="resetFilters" type="button">Reset filters</button><div class="filter-note">Select a rule to inspect its full result and affected objects. Outcomes reflect the evaluation supported by the uploaded model and report metadata.</div></aside>
+    <div class="panel results-panel"><div class="panel-head"><h3>Rule results</h3><span class="result-count" id="resultCount" role="status"></span></div>
+    <div class="table-scroll" tabindex="0" aria-label="Rule results, scroll to see all columns">
+  <table id="tbl"><colgroup><col class="c-status"><col class="c-sev"><col class="c-cat"><col class="c-name"><col class="c-count"><col class="c-objects"></colgroup>
     <thead><tr>
-      <th data-k="status">Status</th>
-      <th data-k="severity">Sev</th>
-      <th data-k="category">Category</th>
-      <th data-k="name">Rule</th>
-      <th data-k="violationCount">Violations</th>
-      <th>Offending objects / remediation</th>
+      <th data-k="status"><button type="button">Status <span></span></button></th>
+      <th data-k="severity"><button type="button">Sev <span></span></button></th>
+      <th data-k="category"><button type="button">Category <span></span></button></th>
+      <th data-k="name"><button type="button">Rule <span></span></button></th>
+      <th data-k="violationCount"><button type="button">Violations <span></span></button></th>
+      <th class="plain-th">Offending objects / remediation</th>
     </tr></thead>
     <tbody id="tbody"></tbody>
   </table>
+    </div><p class="table-note">Select a rule for full details. Scroll horizontally for all columns.</p></div>
+    <aside class="panel details-panel detail-scroll" id="ruleDetail" aria-label="Selected rule details"></aside></div>
+  </section>
+  <section class="view" id="view-overview" role="tabpanel" aria-labelledby="tab-overview">
+    <div class="view-heading"><div><h2>Evaluation Overview</h2><p>Compare rule outcomes by category and failures by severity.</p></div></div>
+    <div class="overview-scroll"><div class="panel"><div class="panel-head"><h3>Outcomes by category</h3></div>
+      <div class="chart-legend"><span><i class="dot" style="--marker:var(--pass-bar)"></i>Pass</span><span><i class="dot" style="--marker:var(--fail-bar)"></i>Fail</span><span><i class="dot" style="--marker:var(--na-bar)"></i>Pass (N/A)</span><span><i class="dot" style="--marker:var(--ne-bar)"></i>Not evaluated</span></div><div class="summary-scroll" id="catbars" tabindex="0" aria-label="Category outcomes, scroll horizontally for all counts"></div>
+    </div><div class="panel"><div class="panel-head"><h3>Failures by severity</h3></div><div class="summary-scroll" id="sevbars" tabindex="0" aria-label="Severity failures, scroll horizontally for counts"></div></div></div>
+  </section>
 </div>
 
-<footer>@Power BI Agentic By <a href="https://www.cloudbiexpert.com/" target="_blank" rel="noopener noreferrer">Maruthi Siva Prasad VM</a> · <a href="https://www.linkedin.com/in/maruthi-siva-prasad/" target="_blank" rel="noopener noreferrer">LinkedIn</a> · <a href="https://ko-fi.com/maruthisivaprasadvm" target="_blank" rel="noopener noreferrer">❤️ Support</a></footer>
 
 <script>
 /* The BPA agent injects the results array here (one object per rule):
    { id, name, category, severity, status, violationCount, violations:[...], description } */
 const RESULTS = {{RESULTS_JSON}};
 
-const badgeClass = s => s==='Fail'?'b-fail':s==='Not Evaluated'?'b-ne':s.startsWith('Pass (N/A')?'b-na':'b-pass';
-const esc = t => (''+t).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const statusGroup=s=>s.startsWith('Pass (N/A')?'na':s.startsWith('Pass')?'pass':s==='Fail'?'fail':'ne';
+const badgeClass=s=>'b-'+statusGroup(s);
+const statusLabel=s=>({na:'Pass (N/A)',pass:'Pass',fail:'Fail',ne:'Not evaluated'}[statusGroup(s)]);
+const esc=t=>(''+(t==null?'':t)).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const severityStyle=s=>'--severity-color:var('+(/^[1-5]$/.test(String(s))?'--s'+s:'--muted')+')';
+const DATA=RESULTS.map((r,index)=>({...r,index}));
+let selectedIndex=null;
 
 function kpis(){
   const t=RESULTS.length;
   const p=RESULTS.filter(r=>r.status.startsWith('Pass')).length;
   const f=RESULTS.filter(r=>r.status==='Fail').length;
-  const ne=RESULTS.filter(r=>r.status==='Not Evaluated').length;
+  const ne=RESULTS.filter(r=>r.status.startsWith('Not Evaluated')).length;
   document.getElementById('cards').innerHTML = `
     <div class="card"><div class="n">${t}</div><div class="l">Total rules</div></div>
-    <div class="card pass"><div class="n">${p}</div><div class="l">Passed</div></div>
+    <div class="card pass"><div class="n">${p}</div><div class="l">Passed (incl. N/A)</div></div>
     <div class="card fail"><div class="n">${f}</div><div class="l">Failed</div></div>
     <div class="card ne"><div class="n">${ne}</div><div class="l">Not evaluated</div></div>
-    <div class="card"><div class="n">${t?Math.round(p/t*100):0}%</div><div class="l">Pass rate</div></div>`;
+    <div class="card"><div class="n">${t?Math.round(p/t*100):0}%</div><div class="l">Pass rate (incl. N/A)</div></div>`;
+  document.getElementById('severityLegend').innerHTML='<span>Severity</span>'+[1,2,3,4,5].map(s=>`<span><i class="dot" style="--marker:var(--s${s})"></i>S${s}</span>`).join('');
 }
 function catBars(){
   const cats={};
-  RESULTS.forEach(r=>{const c=cats[r.category]=cats[r.category]||{p:0,f:0};
-    r.status==='Fail'?c.f++:c.p++;});
-  document.getElementById('catbars').innerHTML = Object.keys(cats).sort().map(c=>{
-    const {p,f}=cats[c], tot=p+f||1;
-    return `<div class="bar"><span class="name">${esc(c)}</span>
-      <span class="track"><span class="fillp" style="width:${p/tot*100}%"></span>
-      <span class="fillf" style="width:${f/tot*100}%"></span></span>
-      <span class="val">${p}✓ / ${f}✗</span></div>`;}).join('');
+  RESULTS.forEach(r=>{const c=cats[r.category]=cats[r.category]||{pass:0,fail:0,na:0,ne:0};c[statusGroup(r.status)]++;});
+  const body=Object.keys(cats).sort().map(c=>{
+    const {pass:p,fail:f,na,ne}=cats[c],tot=p+f+na+ne||1;
+    return `<tr><th scope="row"><button class="bar-filter" type="button" data-category="${esc(c)}" title="Explore ${esc(c)} rules">${esc(c)}</button></th>
+      <td><span class="track" role="img" aria-label="${esc(c)}: ${p} pass, ${f} fail, ${na} N/A, ${ne} not evaluated"><span class="fillp" style="width:${p/tot*100}%"></span>
+      <span class="fillf" style="width:${f/tot*100}%"></span><span class="fillna" style="width:${na/tot*100}%"></span><span class="fillne" style="width:${ne/tot*100}%"></span></span></td>
+      <td class="numeric">${p}</td><td class="numeric">${f}</td><td class="numeric">${na}</td><td class="numeric">${ne}</td></tr>`;}).join('');
+  document.getElementById('catbars').innerHTML=`<table class="overview-table" aria-label="Outcomes by category"><colgroup><col class="summary-label"><col><col class="summary-count"><col class="summary-count"><col class="summary-na"><col class="summary-ne"></colgroup><thead><tr><th scope="col">Category</th><th scope="col">Distribution</th><th scope="col" class="numeric">Pass</th><th scope="col" class="numeric">Fail</th><th scope="col" class="numeric" title="Pass (N/A)">Not applicable</th><th scope="col" class="numeric">Not evaluated</th></tr></thead><tbody>${body||'<tr><td colspan="6" class="empty">No rules available.</td></tr>'}</tbody></table>`;
+  document.querySelectorAll('[data-category]').forEach(b=>b.onclick=()=>{resetFilters();document.getElementById('fcat').value=b.dataset.category;activateView('rules');rows();});
 }
 function sevBars(){
   const sev={1:0,2:0,3:0,4:0,5:0};
   RESULTS.filter(r=>r.status==='Fail').forEach(r=>{sev[r.severity]=(sev[r.severity]||0)+1;});
   const max=Math.max(1,...Object.values(sev));
-  document.getElementById('sevbars').innerHTML=[5,4,3,2,1].map(s=>
-    `<div class="bar"><span class="name">Severity ${s}</span>
-      <span class="track"><span class="fillf" style="width:${sev[s]/max*100}%"></span></span>
-      <span class="val">${sev[s]}</span></div>`).join('');
+  const body=[1,2,3,4,5].map(s=>
+    `<tr><th scope="row"><span class="severity-label"><i class="dot" style="--marker:var(--s${s})"></i><button class="bar-filter" type="button" data-severity="${s}">Severity ${s}</button></span></th>
+      <td><span class="track" role="img" aria-label="Severity ${s}: ${sev[s]} failed rules"><span style="background:var(--s${s});width:${sev[s]/max*100}%"></span></span></td>
+      <td class="numeric">${sev[s]}</td></tr>`).join('');
+  document.getElementById('sevbars').innerHTML=`<table class="overview-table severity-table" aria-label="Failures by severity"><colgroup><col class="summary-label"><col><col class="summary-ne"></colgroup><thead><tr><th scope="col">Severity</th><th scope="col">Distribution</th><th scope="col" class="numeric">Failed rules</th></tr></thead><tbody>${body}</tbody></table>`;
+  document.querySelectorAll('[data-severity]').forEach(b=>b.onclick=()=>{resetFilters();document.getElementById('fsev').value=b.dataset.severity;document.getElementById('fstatus').value='Fail';activateView('rules');rows();});
 }
 function fillCatFilter(){
   const sel=document.getElementById('fcat');
   [...new Set(RESULTS.map(r=>r.category))].sort().forEach(c=>{
     const o=document.createElement('option');o.value=o.textContent=c;sel.appendChild(o);});
 }
-let sortKey='severity', sortDir=-1;
+let sortKey='severity', sortDir=1;
 function rows(){
   const q=document.getElementById('q').value.toLowerCase();
   const fs=document.getElementById('fstatus').value, fc=document.getElementById('fcat').value,
         fv=document.getElementById('fsev').value;
-  let data=RESULTS.filter(r=>{
+  let data=DATA.filter(r=>{
     const hay=(r.name+' '+r.category+' '+(r.violations||[]).join(' ')).toLowerCase();
     if(q&&!hay.includes(q))return false;
-    if(fs&&!(fs==='Pass'?r.status.startsWith('Pass'):r.status===fs))return false;
+    if(fs&&!(fs==='Pass'?r.status.startsWith('Pass'):fs==='Pass (N/A)'?statusGroup(r.status)==='na':fs==='Not Evaluated'?statusGroup(r.status)==='ne':r.status===fs))return false;
     if(fc&&r.category!==fc)return false;
     if(fv&&String(r.severity)!==fv)return false;
     return true;});
   data.sort((a,b)=>{const x=a[sortKey],y=b[sortKey];return (x>y?1:x<y?-1:0)*sortDir;});
+  if(!data.some(r=>r.index===selectedIndex))selectedIndex=data.length?data[0].index:null;
   document.getElementById('tbody').innerHTML=data.map(r=>{
     const objs=(r.violations&&r.violations.length)
       ? `<div class="viol">${r.violations.slice(0,50).map(v=>`<code>${esc(v)}</code>`).join('')}`
         + (r.violations.length>50?` …and ${r.violations.length-50} more`:'')+`</div>`
       : '';
     const desc=r.description?`<details><summary>remediation</summary><div class="desc">${esc(r.description)}</div></details>`:'';
-    return `<tr>
-      <td><span class="badge ${badgeClass(r.status)}">${esc(r.status)}</span></td>
-      <td><span class="sev s${r.severity}">${r.severity}</span></td>
+    return `<tr tabindex="0" data-index="${r.index}" class="${r.index===selectedIndex?'selected':''}"${r.index===selectedIndex?' aria-current="true"':''}>
+      <td><span class="badge ${badgeClass(r.status)}" title="${esc(r.status)}">${esc(statusLabel(r.status))}</span></td>
+      <td><span class="sev" style="${severityStyle(r.severity)}">S${esc(r.severity)}</span></td>
       <td>${esc(r.category)}</td>
-      <td><b>${esc(r.name)}</b><div class="viol" style="opacity:.6">${esc(r.id||'')}</div></td>
+      <td><b>${esc(r.name)}</b><div class="rule-id">${esc(r.id||'')}</div></td>
       <td>${r.violationCount||0}</td>
       <td>${objs}${desc}</td></tr>`;}).join('')
       || `<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:26px">No rules match the current filters.</td></tr>`;
+  document.getElementById('resultCount').textContent=`${data.length} of ${RESULTS.length} rules · ${data.filter(r=>r.status==='Fail').length} failed`;
+  document.querySelectorAll('#tbl th[data-k]').forEach(th=>{const active=th.dataset.k===sortKey;th.setAttribute('aria-sort',active?(sortDir===1?'ascending':'descending'):'none');th.querySelector('span').textContent=active?(sortDir===1?'↑':'↓'):'';});
+  document.querySelectorAll('#tbody tr[data-index]').forEach(tr=>{
+    const choose=()=>{selectedIndex=+tr.dataset.index;rows();};
+    tr.onclick=e=>{if(!e.target.closest('details,button,a'))choose();};
+    tr.onkeydown=e=>{if(e.target===tr&&(e.key==='Enter'||e.key===' ')){e.preventDefault();choose();document.querySelector('#tbody tr[data-index="'+selectedIndex+'"]').focus();}};
+  });
+  detail();
 }
-document.querySelectorAll('#tbl th[data-k]').forEach(th=>th.onclick=()=>{
-  const k=th.dataset.k; sortDir=(k===sortKey)?-sortDir:-1; sortKey=k; rows();});
+function detail(){
+  const target=document.getElementById('ruleDetail'),r=DATA.find(r=>r.index===selectedIndex);
+  if(!r){target.innerHTML='<h3>Rule details</h3><div class="empty">No rule selected. Adjust the filters to find a result.</div>';return;}
+  const objects=r.violations||[];
+  target.innerHTML=`<h3>Rule details</h3><div class="detail-title">${esc(r.name)}</div><div class="detail-meta">${esc(r.id||'')}<br>${esc(r.category)}</div>
+    <div class="toolbar"><span class="badge ${badgeClass(r.status)}">${esc(statusLabel(r.status))}</span><span class="sev" style="${severityStyle(r.severity)}">S${esc(r.severity)}</span></div>
+    <p class="detail-copy">${esc(r.status)}</p><h3>Remediation / description</h3><p class="detail-copy">${esc(r.description||'No remediation description supplied for this rule.')}</p>
+    <h3>Offending objects · ${esc(r.violationCount||0)} violations</h3><div class="result-count">${objects.length} captured object${objects.length===1?'':'s'}</div><ul class="object-list">${objects.map(v=>`<li><code>${esc(v)}</code></li>`).join('')||'<li class="result-count">No offending objects were supplied.</li>'}</ul>`;
+}
+const navPaths={rules:'M4 3h16v18H4z M8 7h8 M8 12l2 2 5-5 M8 18h8',overview:'M4 14h3v7H4z M11 8h3v13h-3z M18 3h3v18h-3z'};
+const navIcon=id=>`<svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="${navPaths[id]}"/></svg>`;
+function activateView(id){
+  if(!document.getElementById('view-'+id))id='rules';
+  document.querySelectorAll('.tab').forEach(t=>{const active=t.dataset.view===id;t.classList.toggle('active',active);t.setAttribute('aria-selected',active);t.tabIndex=active?0:-1;});
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+id));
+  document.querySelectorAll('.rail button').forEach(b=>{const active=b.dataset.target===id;b.classList.toggle('active',active);b.setAttribute('aria-pressed',active);});
+  try{history.replaceState(null,'','#'+id);}catch(e){}
+}
+document.querySelectorAll('.tab').forEach(t=>{t.insertAdjacentHTML('afterbegin',navIcon(t.dataset.view));t.onclick=()=>activateView(t.dataset.view);t.onkeydown=e=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){e.preventDefault();const other=document.getElementById('tab-'+(e.key==='Home'?'rules':e.key==='End'?'overview':t.dataset.view==='rules'?'overview':'rules'));other.click();other.focus();}};});
+document.querySelectorAll('.rail button').forEach(b=>{b.innerHTML=navIcon(b.dataset.target);b.onclick=()=>activateView(b.dataset.target);});
+['Filters','Details'].forEach((name,i)=>document.getElementById('toggle'+name).onclick=e=>{const hidden=document.getElementById('view-rules').classList.toggle(i?'details-hidden':'filters-hidden');e.currentTarget.setAttribute('aria-expanded',!hidden);});
+function resetFilters(){document.getElementById('q').value='';['fstatus','fcat','fsev'].forEach(id=>document.getElementById(id).value='');}
+document.getElementById('resetFilters').onclick=()=>{resetFilters();rows();};
+document.querySelectorAll('#tbl th[data-k] button').forEach(button=>button.onclick=()=>{const k=button.parentElement.dataset.k;sortDir=(k===sortKey)?-sortDir:(k==='severity'?1:-1);sortKey=k;rows();});
 ['q','fstatus','fcat','fsev'].forEach(id=>document.getElementById(id).addEventListener('input',rows));
 kpis();catBars();sevBars();fillCatFilter();rows();
+activateView(location.hash.slice(1)||'rules');
 (function(){var r=document.documentElement,b=document.getElementById('themebtn');if(!b)return;
   function p(){var d=r.getAttribute('data-theme')==='dark';b.querySelector('.ico').textContent=d?'☀️':'🌙';b.querySelector('.lbl').textContent=d?'Light':'Dark';}
   p();b.onclick=function(){var n=r.getAttribute('data-theme')==='dark'?'light':'dark';r.setAttribute('data-theme',n);try{localStorage.setItem('pbai-theme',n);}catch(e){}p();};})();
