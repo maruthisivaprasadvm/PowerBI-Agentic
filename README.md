@@ -48,31 +48,41 @@ There is no server and no network call with your data — close the tab and noth
 
 ## Screenshots — a quick walkthrough
 
-Here's what you'll see, in the order you'd use the tool — shown on the bundled **Contoso** sample model.
+Actual browser captures of the current light-theme workspace. Agent screens use the built-in **Contoso — Sample data** reports, with six synthetic report pages, 48 visuals and four bookmarks. No personal project data is shown.
 
 ### 1 · Open the app — pick your model & run an agent
 
-![Power BI Agentic — the app](docs/screenshot-home.png)
+Choose the parent PBIP folder, select an agent, then use **Run selected agent**. No agent is selected by default. The left menu also opens Contoso examples without selecting a folder.
+
+![Home — PBIP folder selection and three unselected analysis agents](docs/screenshot-home.jpg)
 
 ### 2 · 🔗 Data Lineage
 
 A full map of how your model fits together. The report opens with several linked views:
 
-**Tables & Columns** — every table and its columns, grouped by data type.
+**Tables & Columns** — vertically stacked table sections with column types, measures, calculation groups and field parameters.
 
-![Data Lineage — Tables & Columns](docs/screenshot-lineage.png)
+![Data Lineage — vertically stacked Tables & Columns workspace](docs/screenshot-lineage.jpg)
 
 **Data Model** — all relationships, with cardinality, cross‑filter direction, and filter flow.
 
-![Data Lineage — Data Model](docs/screenshot-lineage-datamodel.png)
+![Data Lineage — Data Model relationship table](docs/screenshot-lineage-datamodel.jpg)
+
+**Visual Lineage** — trace sources through tables and measures to report visuals. Use the contained canvas, trace views, Fit and zoom controls to explore larger graphs.
+
+![Data Lineage — Visual Lineage canvas and trace controls](docs/screenshot-lineage-visual.jpg)
 
 **DAX** — browse measures & calculated columns and read the exact expression behind each.
 
-![Data Lineage — DAX](docs/screenshot-lineage-dax.png)
+![Data Lineage — DAX library and selected measure expression](docs/screenshot-lineage-dax.jpg)
+
+**Visuals & Fields** — browse report pages and expand a visual to inspect its measures, columns, roles and source tables.
+
+![Data Lineage — expanded Visuals & Fields details](docs/screenshot-lineage-fields.jpg)
 
 **Dependency Explorer** — pick any object and trace what it depends on and what it impacts.
 
-![Data Lineage — Dependency Explorer](docs/screenshot-lineage-explorer.png)
+![Data Lineage — Dependency Explorer graph, object details and tree](docs/screenshot-lineage-explorer.jpg)
 
 Large reports stay within the portal: Visual Lineage diagrams and Dependency Explorer graphs scroll in both directions when needed; the Explorer tree and Visuals & Fields list have bounded scrolling. On narrow screens, visual field tables can scroll horizontally inside their cards.
 
@@ -88,19 +98,31 @@ For local design review, `python tools/preview_lineage.py` generates self-contai
 
 **Security (RLS)** — row‑level security roles and the filters each one applies.
 
-![Data Lineage — Security (RLS)](docs/screenshot-lineage-security.png)
+![Data Lineage — Security roles and RLS expressions](docs/screenshot-lineage-security.jpg)
+
+**Bookmarks** — vertically stacked report bookmark cards with a group filter, bookmark/page/visual search, available options and captured visual visibility. Missing display state is shown as **not captured**.
+
+![Data Lineage — report bookmarks and captured visibility states](docs/screenshot-lineage-bookmarks.jpg)
 
 ### 3 · 🧹 Unused Artifacts
 
-Measures, columns, tables and relationships that nothing uses — your safe‑to‑delete list.
+**Artifact Explorer** — review detected unused candidates with search, usage/type filters, a results table and selected-object evidence. Confirm the evidence before removing an artifact.
 
-![Unused Artifacts report](docs/screenshot-unused.png)
+![Unused Artifacts — Artifact Explorer filters, results and evidence panel](docs/screenshot-unused.jpg)
+
+**Usage Overview** — compare unused and scanned counts by artifact type, then drill into the corresponding results.
+
+![Unused Artifacts — Usage Overview by artifact type](docs/screenshot-unused-overview.jpg)
 
 ### 4 · ✓ Best Practice Analyzer
 
-Your model graded against industry best‑practice rules, with a dashboard and a filterable rule table.
+**Rule Explorer** — filter by outcome, category and severity, then inspect rule details, remediation guidance and captured offending objects. Passed, N/A and not-evaluated outcomes remain distinct.
 
-![Best Practice Analyzer report](docs/screenshot-bpa.png)
+![Best Practice Analyzer — Rule Explorer and selected rule details](docs/screenshot-bpa.jpg)
+
+**Evaluation Overview** — compare category outcomes in separate numeric columns. Scroll within the overview panel for the severity breakdown, ordered from S1 (highest priority) to S5.
+
+![Best Practice Analyzer — Evaluation Overview category outcome columns](docs/screenshot-bpa-overview.jpg)
 
 ---
 
