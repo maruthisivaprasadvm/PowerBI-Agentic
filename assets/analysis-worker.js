@@ -17,7 +17,7 @@ async function initialize(id){
       importScripts(new URL('runtime/pyodide/pyodide.js',base).href);
       const py=await loadPyodide({indexURL:new URL('runtime/pyodide/',base).href});
       progress(id,'Loading the analysis agents…');
-      importScripts(new URL('py-bundle.js?v=performance-2',base).href);
+      importScripts(new URL('py-bundle.js?v=performance-3',base).href);
       if(!self.PBIP_FILES)throw new Error('The analysis bundle is unavailable.');
       const encode=new TextEncoder();
       for(const [relative,text] of Object.entries(self.PBIP_FILES)){

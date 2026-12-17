@@ -27,7 +27,7 @@
   let selectedAgent = null;
   let projectRevision = 0;
   let projectReady = false;
-  const analysis = new PbipAnalysisClient(new URL('analysis-worker.js?v=performance-2', assetBase));
+  const analysis = new PbipAnalysisClient(new URL('analysis-worker.js?v=performance-3', assetBase));
   const frameObservers = new Map();
   const agentMeta = a => AGENTS.find(x=>x.agent===a);
   const frameId = (context, agent) => 'reportFrame-'+context+'-'+agent;
@@ -122,7 +122,7 @@
     sampleStates.set(agent,'loading');
     sampleLoads.set(agent,new Promise((resolve,reject)=>{
       const script=document.createElement('script');
-      script.src=new URL('samples/'+agent+'.js?v=performance-2',assetBase).href;
+      script.src=new URL('samples/'+agent+'.js?v=performance-3',assetBase).href;
       script.onload=()=>{
         const data=window.PBIP_SAMPLES;
         if(typeof data?.[agent]?.html!=='string'){
